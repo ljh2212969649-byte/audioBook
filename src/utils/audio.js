@@ -1,0 +1,388 @@
+class VueAudioManager {
+  constructor() {
+    this.audioContext = null
+    this.sounds = new Map()
+    this.currentSounds = new Set()
+    this.isVoicePlaying = false
+    this.isInitialized = false
+    this.isMuted = false
+    this.volumes = {
+      master: 1.0,
+      music: 0.7,
+      sfx: 0.8,
+      voice: 1.0
+    }
+    this.onVolumeChangeCallbacks = []
+    this.pendingMusicRestore = [] // 新增：待恢复的背景音乐列表
+    
+    // 音效文件映射
+    this.soundFiles = {
+      'jazz': '/sounds/jazz.mp3',
+      'rain': '/sounds/rain.mp3',
+      'door': '/sounds/door.mp3',
+      'page': '/sounds/page.mp3',
+      'coffee': '/sounds/coffee.mp3',
+      'clock': '/sounds/clock.mp3',
+      'heartbeat': '/sounds/heartbeat.mp3',
+      'thunder': '/sounds/thunder.mp3',
+      'key': '/sounds/key.mp3',
+      'magic': '/sounds/magic.mp3',
+      'mystery': '/sounds/mystery.mp3',
+      'revelation': '/sounds/revelation.mp3'
+    }
+  }
+
+  async initialize() {
+    try {
+      // 创建音频上下文
+      this.audioContext = new (window.AudioContext || window.webkitAudioContext)()
+      
+      // 预加载音效
+      await this.preloadSounds()
+      
+      // 加载音量设置
+      this.loadVolumeSettings()
+      
+      console.log('✅ 音频系统初始化成功')
+    } catch (error) {
+      console.error('音频系统初始化失败:', error)
+      throw error
+    }
+  }
+
+  async preloadSounds() {
+    const loadPromises = Object.entries(this.soundFiles).map(async ([key, url]) => {
+      try {
+        const audio = new Audio()
+        audio.preload = 'auto'
+        audio.src = url
+        
+        // 等待音频加载
+        await new Promise((resolve, reject) => {
+          audio.addEventListener('canplaythrough', resolve)
+          audio.addEventListener('error', reject)
+          // 设置超时
+          setTimeout(() => reject(new Error(`加载超时: ${key}`)), 5000)
+        })
+        
+        this.sounds.set(key, audio)
+      } catch (error) {
+        console.warn(`音效加载失败: ${key}`, error)
+        // 创建空的音频对象避免错误
+        this.sounds.set(key, new Audio())
+      }
+    })
+
+    await Promise.allSettled(loadPromises)
+  }
+
+  async playSound(key, options = {}) {
+    if (this.isMuted) return
+
+    const audio = this.sounds.get(key)
+    if (!audio) {
+      console.warn(`音效不存在: ${key}`)
+      return
+    }
+
+    try {
+      // 重置音频
+      audio.currentTime = 0
+      
+      // 设置音量
+      const volume = (options.volume || 1) * this.getEffectiveVolume('sfx')
+      audio.volume = Math.min(volume, 1)
+      
+      // 设置循环
+      audio.loop = options.loop || false
+      
+      // 播放音频
+      const playPromise = audio.play()
+      if (playPromise !== undefined) {
+        await playPromise
+      }
+      
+      // 添加到当前播放列表
+      if (!options.loop) {
+        this.currentSounds.add(audio)
+        audio.addEventListener('ended', () => {
+          this.currentSounds.delete(audio)
+        })
+      }
+      
+      return audio
+    } catch (error) {
+      console.error(`播放音效失败: ${key}`, error)
+    }
+  }
+
+  async playVoice(voiceKey, onProgress) {
+    if (this.isMuted || this.isVoicePlaying) return
+
+    try {
+      this.isVoicePlaying = true
+      
+      // 模拟语音播放进度
+      let progress = 0
+      const interval = setInterval(() => {
+        progress += 2
+        if (onProgress) onProgress(progress)
+        
+        if (progress >= 100) {
+          clearInterval(interval)
+          this.isVoicePlaying = false
+          if (onProgress) onProgress(100)
+        }
+      }, 100)
+      
+      // 这里可以集成真实的语音播放逻辑
+      // 例如使用 Web Speech API 或预录制的语音文件
+      
+    } catch (error) {
+      console.error('播放语音失败:', error)
+      this.isVoicePlaying = false
+    }
+  }
+
+  stopAllVoices() {
+    this.isVoicePlaying = false
+  }
+
+  stopAllSounds() {
+    this.currentSounds.forEach(audio => {
+      audio.pause()
+      audio.currentTime = 0
+    })
+    this.currentSounds.clear()
+  }
+
+  setVolume(type, value) {
+    console.log(`音频管理器设置音量: ${type} = ${value}`)
+    if (this.volumes.hasOwnProperty(type)) {
+      const previousValue = this.volumes[type]
+      this.volumes[type] = Math.max(0, Math.min(1, value))
+      console.log(`音量已更新到: ${this.volumes}`)
+      this.saveVolumeSettings()
+      
+      // 触发同步回调 - 实时更新settings模块
+      this.onVolumeChangeCallbacks.forEach(callback => {
+        try {
+          callback(type, value)
+        } catch (error) {
+          console.warn('同步回调执行失败:', error)
+        }
+      })
+      
+      // 如果音量设置为0，立即停止相关音频
+      if (value === 0) {
+        this.stopAudioForType(type)
+      } else if (previousValue === 0 && value > 0) {
+        // 如果是从0恢复音量，重新播放之前被停止的背景音乐
+        this.restoreAudioForType(type)
+      }
+      
+      // 强制刷新所有正在播放的音频音量
+      this.refreshAllAudioVolumes()
+    } else {
+      console.warn(`未知的音量类型: ${type}`)
+    }
+  }
+  
+  // 恢复指定类型的音频
+  restoreAudioForType(type) {
+    if (type === 'master' || type === 'music') {
+      // 检查是否有待恢复的背景音乐
+      if (this.pendingMusicRestore && this.pendingMusicRestore.length > 0) {
+        this.pendingMusicRestore.forEach(({ key, audio }) => {
+          try {
+            // 重新开始播放
+            audio.currentTime = 0
+            const playPromise = audio.play()
+            if (playPromise !== undefined) {
+              playPromise.then(() => {
+                console.log(`已恢复背景音乐: ${key}`)
+              }).catch(error => {
+                console.warn(`恢复背景音乐失败: ${key}`, error)
+              })
+            }
+          } catch (error) {
+            console.warn(`恢复音频失败: ${key}`, error)
+          }
+        })
+        // 清除恢复列表
+        this.pendingMusicRestore = []
+      }
+    }
+  }
+  
+  // 停止指定类型的音频
+  stopAudioForType(type) {
+    // 记录当前正在播放的音频，以便恢复
+    const previouslyPlaying = []
+    
+    if (type === 'master') {
+      // 如果是主音量，停止所有音频
+      this.stopAllSounds()
+      this.stopAllVoices()
+    } else if (type === 'music') {
+      // 停止环境音乐并记录状态
+      this.sounds.forEach((audio, key) => {
+        if (['jazz', 'rain'].includes(key) && !audio.paused) {
+          audio.pause()
+          audio.currentTime = 0
+          previouslyPlaying.push({ key, audio })
+        }
+      })
+    } else if (type === 'sfx') {
+      // 停止音效
+      this.sounds.forEach((audio, key) => {
+        if (!['jazz', 'rain'].includes(key) && !audio.paused) {
+          audio.pause()
+          audio.currentTime = 0
+        }
+      })
+    } else if (type === 'voice') {
+      // 停止语音
+      this.stopAllVoices()
+    }
+    
+    // 存储播放状态以便恢复
+    if (previouslyPlaying.length > 0) {
+      this.pendingMusicRestore = previouslyPlaying
+    }
+    
+    console.log(`已停止 ${type} 类型的所有音频`)
+  }
+  
+  // 注册同步回调
+  onVolumeChange(callback) {
+    this.onVolumeChangeCallbacks.push(callback)
+  }
+  
+  // 取消同步回调
+  offVolumeChange(callback) {
+    const index = this.onVolumeChangeCallbacks.indexOf(callback)
+    if (index > -1) {
+      this.onVolumeChangeCallbacks.splice(index, 1)
+    }
+  }
+  
+  refreshAllAudioVolumes() {
+    // 刷新所有音频对象的音量设置
+    this.currentSounds.forEach(audio => {
+      if (audio && audio.volume !== undefined) {
+        // 重新计算有效音量
+        const currentVolume = audio.volume
+        const effectiveVolume = this.getEffectiveVolume('sfx')
+        audio.volume = Math.min(currentVolume, effectiveVolume)
+      }
+    })
+    
+    // 强制刷新正在播放的音效
+    this.sounds.forEach((audio, key) => {
+      if (!audio.paused && audio.currentTime > 0) {
+        const volumeType = this.getAudioType(key)
+        const effectiveVolume = this.getEffectiveVolume(volumeType)
+        audio.volume = effectiveVolume
+        console.log(`强制刷新音频音量: ${key} = ${effectiveVolume}`)
+      }
+    })
+  }
+
+  getAudioType(soundKey) {
+    // 根据音效键确定音频类型
+    if (['jazz', 'rain'].includes(soundKey)) {
+      return 'music'
+    }
+    return 'sfx'
+  }
+
+  getEffectiveVolume(type) {
+    return this.volumes[type] * this.volumes.master
+  }
+
+  toggleMute() {
+    this.isMuted = !this.isMuted
+    
+    if (this.isMuted) {
+      this.stopAllSounds()
+      this.stopAllVoices()
+    }
+    
+    return this.isMuted
+  }
+
+  fadeOutAmbient(duration = 1000, keepSounds = []) {
+    this.currentSounds.forEach(audio => {
+      if (!keepSounds.includes(audio)) {
+        const fadeOut = setInterval(() => {
+          if (audio.volume > 0.1) {
+            audio.volume -= 0.1
+          } else {
+            audio.pause()
+            audio.currentTime = 0
+            this.currentSounds.delete(audio)
+            clearInterval(fadeOut)
+          }
+        }, duration / 10)
+      }
+    })
+  }
+
+  async playSceneAudio(scene) {
+    // 停止之前的环境音效
+    this.fadeOutAmbient(500)
+    
+    // 延迟播放新场景音效
+    setTimeout(async () => {
+      // 播放环境音效
+      if (scene.ambient) {
+        scene.ambient.forEach(soundKey => {
+          this.playSound(soundKey, { loop: true, volume: 0.3 })
+        })
+      }
+      
+      // 播放场景主音效
+      if (scene.audio) {
+        setTimeout(() => {
+          this.playSound(scene.audio, { volume: 0.8 })
+        }, 500)
+      }
+    }, 300)
+  }
+
+  pauseAudioContext() {
+    if (this.audioContext && this.audioContext.state === 'running') {
+      this.audioContext.suspend()
+    }
+  }
+
+  resumeAudioContext() {
+    if (this.audioContext && this.audioContext.state === 'suspended') {
+      this.audioContext.resume()
+    }
+  }
+
+  saveVolumeSettings() {
+    const settings = {
+      volumes: this.volumes,
+      isMuted: this.isMuted
+    }
+    localStorage.setItem('cafe_audio_settings', JSON.stringify(settings))
+  }
+
+  loadVolumeSettings() {
+    const saved = localStorage.getItem('cafe_audio_settings')
+    if (saved) {
+      try {
+        const settings = JSON.parse(saved)
+        this.volumes = { ...this.volumes, ...settings.volumes }
+        this.isMuted = settings.isMuted || false
+      } catch (error) {
+        console.warn('加载音量设置失败:', error)
+      }
+    }
+  }
+}
+
+export default VueAudioManager
