@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="深夜咖啡馆 - 一个沉浸式的互动故事游戏">
+  <meta name="keywords" content="互动故事,游戏,咖啡馆,Vue.js">
+  <meta name="author" content="深夜咖啡馆开发团队">
+  
+  <title>深夜咖啡馆 - 完整互动故事</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  
+  <!-- Preload critical resources -->
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" as="style">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel=" <!-- Metastylesheet">
+  
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#4cc9f0">
+  
+  <style>
+    /* Critical CSS - Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(to bottom, #0a0a1a, #1a1a2e);
+      color: #e6e6e6;
+      overflow: hidden;
+    }
+    
+    #app {
+      height: 100%;
+      width: 100%;
+      position: relative;
+    }
+    
+    /* Loading screen */
+    .app-loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, #0a0a1a, #1a1a2e);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    
+    .loading-logo {
+      font-size: 3rem;
+      color: #4cc9f0;
+      margin-bottom: 20px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .loading-text {
+      color: #a9a9b8;
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+    }
+    
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(76, 201, 240, 0.3);
+      border-top: 3px solid #4cc9f0;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+    
+    /* Hide loading screen when app is ready */
+    .app-ready .app-loading {
+      display: none;
+    }
+    
+    /* Prevent flash of unstyled content */
+    .vue-loading {
+      visibility: hidden;
+    }
+    
+    .vue-ready {
+      visibility: visible;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="vue-loading">
+    <!-- Loading screen -->
+    <div class="app-loading">
+      <div class="loading-logo">☕</div>
+      <div class="loading-text">深夜咖啡馆</div>
+      <div class="loading-spinner"></div>
+    </div>
+  </div>
+
+  <!-- Vue.js and application scripts will be injected here by build process -->
+  
+  <script>
+    // Show loading screen
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add app-ready class when Vue app mounts
+      const app = document.getElementById('app');
+      
+      // Simulate minimum loading time for better UX
+      setTimeout(() => {
+        app.classList.add('vue-ready');
+      }, 500);
+    });
+    
+    // Global error handling
+    window.addEventListener('error', function(event) {
+      console.error('全局错误:', event.error);
+    });
+    
+    window.addEventListener('unhandledrejection', function(event) {
+      console.error('未处理的Promise拒绝:', event.reason);
+    });
+    
+    // Service Worker registration for PWA capabilities
+    // Temporarily disabled until sw.js is implemented
+    /*
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js')
+          .then(function(registration) {
+            console.log('ServiceWorker注册成功:', registration.scope);
+          })
+          .catch(function(error) {
+            console.log('ServiceWorker注册失败:', error);
+          });
+      });
+    }
+    */
+    
+    // Performance monitoring
+    window.addEventListener('load', function() {
+      if ('performance' in window) {
+        const loadTime = performance.timing.loadEventEnd - performance.timing.navigationStart;
+        console.log(`页面加载时间: ${loadTime}ms`);
+      }
+    });
+  </script>
+</body>
+</html>

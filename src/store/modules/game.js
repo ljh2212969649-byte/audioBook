@@ -189,11 +189,14 @@ const actions = {
 const getters = {
   currentScene: (state) => storyData[state.currentSceneId],
   
+  allScenes: () => storyData,
+  
   isSceneVisited: (state) => (sceneId) => state.visitedScenes.includes(sceneId),
   
-  progress: (state) => {
+  progress: (state, getters) => {
     const visitedCount = state.visitedScenes.length
-    const totalScenes = 44 // 总场景数
+    const allScenes = getters.allScenes
+    const totalScenes = allScenes ? Object.keys(allScenes).length : 44
     return {
       visited: visitedCount,
       total: totalScenes,

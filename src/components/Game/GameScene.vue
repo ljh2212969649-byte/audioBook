@@ -11,6 +11,7 @@
       />
       
       <div class="image-overlay">
+        <!-- 场景标题和进度 -->
         <div class="scene-title">
           <h2>{{ currentScene.title }}</h2>
           <div class="progress-bar">
@@ -19,26 +20,29 @@
           <div class="progress-text">{{ visitedScenes.length }} / {{ totalScenes }} 场景已探索</div>
         </div>
         
-        <div class="scene-description" v-html="formattedDescription"></div>
-        
-        <!-- 选择按钮 -->
-        <div class="choices">
-          <button 
-            v-for="choice in currentScene.choices" 
-            :key="choice.id"
-            @click="makeChoice(choice)"
-            :disabled="selectedChoice === choice.id || isProcessingChoice"
-            :class="[
-              'choice-btn',
-              { 'selected': selectedChoice === choice.id },
-              { 'processing': isProcessingChoice }
-            ]"
-          >
-            <span class="choice-text">{{ choice.text }}</span>
-            <span v-if="choice.addItem" class="choice-effect">
-              +{{ choice.addItem.icon }} {{ choice.addItem.name }}
-            </span>
-          </button>
+        <!-- 主要内容区域 -->
+        <div class="content-area">
+          <div class="scene-description" v-html="formattedDescription" ref="sceneDescription"></div>
+          
+          <!-- 选择按钮 -->
+          <div class="choices">
+            <button 
+              v-for="choice in currentScene.choices" 
+              :key="choice.id"
+              @click="makeChoice(choice)"
+              :disabled="selectedChoice === choice.id || isProcessingChoice"
+              :class="[
+                'choice-btn',
+                { 'selected': selectedChoice === choice.id },
+                { 'processing': isProcessingChoice }
+              ]"
+            >
+              <span class="choice-text">{{ choice.text }}</span>
+              <span v-if="choice.addItem" class="choice-effect">
+                +{{ choice.addItem.icon }} {{ choice.addItem.name }}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -49,7 +53,7 @@
     </div>
 
     <!-- 物品栏 -->
-    <div v-if="showInventory" class="inventory-section">
+    <!-- <div v-if="showInventory" class="inventory-section">
       <div class="inventory-title">🎒 物品栏 ({{ inventory.length }})</div>
       <div class="inventory-items">
         <div 
@@ -63,22 +67,22 @@
           <span class="item-name">{{ item }}</span>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- 游戏控制面板 -->
     <div class="game-controls">
-      <button @click="toggleInventory" class="control-btn" :class="{'active': showInventory}">
+      <!-- <button @click="toggleInventory" class="control-btn" :class="{'active': showInventory}">
         <span>🎒</span>
         物品栏 ({{ inventory.length }})
-      </button>
+      </button> -->
       <button @click="$router.push('/settings')" class="control-btn">
         <span>⚙️</span>
         设置
       </button>
-      <button @click="showMessage('开发中...', 'info')" class="control-btn">
+      <!-- <button @click="showMessage('开发中...', 'info')" class="control-btn">
         <span>📖</span>
         查看探索历史
-      </button>
+      </button> -->
       <button @click="backToMenu" class="control-btn back-home-btn">
         <span>🏠</span>
         返回首页
@@ -172,11 +176,16 @@ export default {
     },
     
     progressPercent() {
-      return this.visitedScenes.length / 44 * 100
+      const visited = this.visitedScenes.length
+      const total = this.totalScenes
+      return total > 0 ? (visited / total * 100) : 0
     },
     
     totalScenes() {
-      return 44
+      // 动态计算storyData中的总场景数
+      // 包括start、所有数字场景和ending场景
+      const scenes = this.$store.getters['game/allScenes']
+      return scenes ? Object.keys(scenes).length : 44
     }
   },
   methods: {
@@ -378,6 +387,24 @@ export default {
       
       alert(`你的探索路径:\n${history}`)
     },
+    
+    // 重置场景描述滚动位置到顶部
+    resetScrollPosition() {
+      if (this.$refs.sceneDescription) {
+        this.$refs.sceneDescription.scrollTop = 0
+      }
+    },
+  },
+  
+  watch: {
+    currentSceneId(newVal, oldVal) {
+      if (newVal !== oldVal) {
+        // 场景切换时自动滚动到顶部
+        this.$nextTick(() => {
+          this.resetScrollPosition()
+        })
+      }
+    }
   },
   
   mounted() {
@@ -435,11 +462,47 @@ export default {
   );
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  padding: 40px;
+  padding: 20px;
   color: white;
 }
+
+/* 主要内容区域 */
+.content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  height: calc(100vh - 200px);
+  max-height: calc(100vh - 200px);
+}
+
+ /* PC端布局 */
+ .desktop-layout {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 30px;
+   justify-content: center;
+ }
+ 
+ /* 移动端布局 */
+ .mobile-layout {
+   display: none;
+   flex-direction: column;
+   align-items: center;
+   gap: 20px;
+ }
+
+ /* 场景标题 */
+ .scene-title {
+   text-align: center;
+   margin-bottom: 20px;
+ }
 
 /* 场景标题和进度 */
 .scene-title {
@@ -481,27 +544,45 @@ export default {
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* 场景描述 */
+/* PC端场景描述 */
 .scene-description {
   max-width: 800px;
   text-align: center;
   font-size: 1.3rem;
   line-height: 1.8;
-  margin-bottom: 40px;
+  margin-bottom: 30px;
   background: rgba(0, 0, 0, 0.3);
   padding: 20px;
   border-radius: 10px;
   border: 1px solid rgba(76, 201, 240, 0.3);
   backdrop-filter: blur(10px);
+  max-height: 40vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(76, 201, 240, 0.5) rgba(0, 0, 0, 0.3);
+  word-wrap: break-word;
 }
 
 /* 选择按钮 */
 .choices {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
   width: 100%;
   max-width: 600px;
+  max-height: 35vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 20px;
+  align-items: center;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.choice-btn {
+  width: 100%;
+  max-width: 500px;
 }
 
 .choice-btn {
@@ -516,6 +597,14 @@ export default {
   position: relative;
   overflow: hidden;
   backdrop-filter: blur(5px);
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  word-wrap: break-word;
+  white-space: normal;
+  line-height: 1.4;
 }
 
 .choice-btn:hover {
@@ -544,6 +633,10 @@ export default {
 
 .choice-text {
   display: block;
+  width: 100%;
+  word-wrap: break-word;
+  white-space: normal;
+  line-height: 1.4;
 }
 
 .choice-effect {
@@ -554,6 +647,9 @@ export default {
   font-size: 0.8rem;
   color: #4cc9f0;
   opacity: 0.7;
+  z-index: 2;
+  pointer-events: none;
+  flex-shrink: 0;
 }
 
 /* 物品栏 */
@@ -818,45 +914,99 @@ export default {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+  .scene-image-container {
+    min-height: 30%;
+  }
   .image-overlay {
-    padding: 20px;
+    padding: 15px;
   }
   
   .scene-title h2 {
-    font-size: 2rem;
+    font-size: 1.8rem;
   }
   
   .scene-description {
     font-size: 1.1rem;
-    padding: 15px;
+    padding: 153x;
+    max-height: 45vh;
   }
   
   .choices {
-    gap: 10px;
+    gap: 830;
+    max-height: 25vh;
+    padding-bottom: 15px;
   }
   
   .choice-btn {
-    padding: 12px 20px;
-    font-size: 1rem;
+    padding: 12px 18px;
+    font-size: 0.95rem;
+  lit-align: left;
   }
   
   .game-controls {
-    padding: 10px 15px;
+    padding: 8px 12px;
+    gap: 8px;
   }
   
   .control-btn {
-    padding: 8px 12px;
-    font-size: 0.9rem;
+    padding: 8px 10px;
+    font-size: 0.85rem;
   }
   
   .final-scene-actions {
-    padding: 20px;
-    gap: 10px;
+    padding: 15px;
+    gap: 8px;
+    width: 90%;
   }
   
   .modal-content {
-    padding: 20px;
-    margin: 20px;
+    padding: 15px;
+    margin: 15px;
+  }
+  
+  .progress-bar {
+    width: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .image-overlay {
+    padding: 10px;
+  }
+  
+  .scene-title h2 {
+    font-size: 1.5rem;
+  }
+  
+  .scene-description {
+    font-size: 1rem;
+    padding: 12px;
+    max-height: 40vh;
+  }
+  
+  .choices {
+    gap: 6px;
+    max-height: 20vh;
+  }
+  
+  .choice-btn {
+    padding: 10px 15px;
+    font-size: 0.9rem;
+    min-height: 45px;
+    text-align: left;
+  }
+  
+  .progress-bar {
+    width: 200px;
+  }
+  
+  .game-controls {
+    padding: 6px 10px;
+  }
+  
+  .control-btn {
+    padding: 6px 8px;
+    font-size: 0.8rem;
   }
 }
 </style>
