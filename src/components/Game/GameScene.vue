@@ -2,39 +2,48 @@
   <div class="game-scene">
     <!-- 场景图片 -->
     <div v-if="currentScene" class="scene-image-container">
-      <img 
-        v-if="currentScene.image" 
-        :src="currentScene.image" 
+      <img
+        v-if="currentScene.image"
+        :src="currentScene.image"
         :alt="currentScene.title"
         class="scene-image"
         @load="onImageLoad"
       />
-      
+
       <div class="image-overlay">
         <!-- 场景标题和进度 -->
         <div class="scene-title">
           <h2>{{ currentScene.title }}</h2>
           <div class="progress-bar">
-            <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+            <div
+              class="progress-fill"
+              :style="{ width: progressPercent + '%' }"
+            ></div>
           </div>
-          <div class="progress-text">{{ visitedScenes.length }} / {{ totalScenes }} 场景已探索</div>
+          <div class="progress-text">
+            {{ visitedScenes.length }} / {{ totalScenes }} 场景已探索
+          </div>
         </div>
-        
+
         <!-- 主要内容区域 -->
         <div class="content-area">
-          <div class="scene-description" v-html="formattedDescription" ref="sceneDescription"></div>
-          
+          <div
+            class="scene-description"
+            v-html="formattedDescription"
+            ref="sceneDescription"
+          ></div>
+
           <!-- 选择按钮 -->
           <div class="choices">
-            <button 
-              v-for="choice in currentScene.choices" 
+            <button
+              v-for="choice in currentScene.choices"
               :key="choice.id"
               @click="makeChoice(choice)"
               :disabled="selectedChoice === choice.id || isProcessingChoice"
               :class="[
                 'choice-btn',
-                { 'selected': selectedChoice === choice.id },
-                { 'processing': isProcessingChoice }
+                { selected: selectedChoice === choice.id },
+                { processing: isProcessingChoice },
               ]"
             >
               <span class="choice-text">{{ choice.text }}</span>
@@ -91,19 +100,19 @@
 
     <!-- 结束场景特殊处理 -->
     <div v-if="isFinalScene" class="final-scene-actions">
-      <button @click="restartGame" class="restart-btn">
-        🔄 重新开始
-      </button>
-      <button @click="backToMenu" class="back-btn">
-        🏠 返回主菜单
-      </button>
+      <button @click="restartGame" class="restart-btn">🔄 重新开始</button>
+      <button @click="backToMenu" class="back-btn">🏠 返回主菜单</button>
       <button @click="showSceneHistory" class="history-btn">
         📖 查看探索历史
       </button>
     </div>
 
     <!-- 物品详情模态框 -->
-    <div v-if="showItemModal" class="modal-overlay" @click="showItemModal = false">
+    <div
+      v-if="showItemModal"
+      class="modal-overlay"
+      @click="showItemModal = false"
+    >
       <div class="modal-content" @click.stop>
         <h3>{{ selectedItem?.name }}</h3>
         <div class="item-details">
@@ -112,7 +121,9 @@
           <div v-if="selectedItem?.effects" class="item-effects">
             <h4>效果:</h4>
             <ul>
-              <li v-for="effect in selectedItem.effects" :key="effect">{{ effect }}</li>
+              <li v-for="effect in selectedItem.effects" :key="effect">
+                {{ effect }}
+              </li>
             </ul>
           </div>
         </div>
@@ -128,10 +139,10 @@
 </template>
 
 <script>
-import { mapState, mapActions, mapGetters } from 'vuex'
+import { mapState, mapActions, mapGetters } from "vuex";
 
 export default {
-  name: 'GameScene',
+  name: "GameScene",
   data() {
     return {
       isPlayingVoice: false,
@@ -142,23 +153,28 @@ export default {
       selectedChoice: null,
       isProcessingChoice: false,
       message: null,
-      newItems: new Set()
-    }
+      newItems: new Set(),
+    };
   },
   computed: {
-    ...mapState('game', ['currentSceneId', 'inventory', 'visitedScenes', 'gameState']),
-    ...mapState('settings', ['gameSettings']),
-    ...mapGetters('game', ['isFinalScene']),
-    ...mapGetters('audio', ['volumes']),
-    
+    ...mapState("game", [
+      "currentSceneId",
+      "inventory",
+      "visitedScenes",
+      "gameState",
+    ]),
+    ...mapState("settings", ["gameSettings"]),
+    ...mapGetters("game", ["isFinalScene"]),
+    ...mapGetters("audio", ["volumes"]),
+
     // 正确获取当前场景
     currentScene() {
-      return this.$store.getters['game/currentScene']
+      return this.$store.getters["game/currentScene"];
     },
-    
+
     // 音量设置从设置模块加载，确保与首页同步
     settings() {
-      const settings = this.gameSettings || {}
+      const settings = this.gameSettings || {};
       return {
         masterVolume: settings.masterVolume ?? 70,
         musicVolume: settings.musicVolume ?? 70,
@@ -166,257 +182,263 @@ export default {
         voiceVolume: settings.voiceVolume ?? 100,
         voiceEnabled: settings.voiceEnabled ?? true,
         showHints: settings.showHints ?? true,
-        saveProgress: settings.saveProgress ?? true
-      }
+        saveProgress: settings.saveProgress ?? true,
+      };
     },
-    
+
     formattedDescription() {
-      if (!this.currentScene?.text) return ''
-      return this.currentScene.text.replace(/\n/g, '<br>')
+      if (!this.currentScene?.text) return "";
+      return this.currentScene.text.replace(/\n/g, "<br>");
     },
-    
+
     progressPercent() {
-      const visited = this.visitedScenes.length
-      const total = this.totalScenes
-      return total > 0 ? (visited / total * 100) : 0
+      const visited = this.visitedScenes.length;
+      const total = this.totalScenes;
+      return total > 0 ? (visited / total) * 100 : 0;
     },
-    
+
     totalScenes() {
       // 动态计算storyData中的总场景数
       // 包括start、所有数字场景和ending场景
-      const scenes = this.$store.getters['game/allScenes']
-      return scenes ? Object.keys(scenes).length : 44
-    }
+      const scenes = this.$store.getters["game/allScenes"];
+      return scenes ? Object.keys(scenes).length : 44;
+    },
   },
   methods: {
-    ...mapActions('game', ['loadScene', 'makeChoice', 'addToInventory', 'saveGame']),
-    ...mapActions('settings', ['updateSetting']),
-    ...mapActions('audio', ['updateVolume', 'playVoice', 'stopAllVoices']),
-    
+    ...mapActions("game", [
+      "loadScene",
+      "makeChoice",
+      "addToInventory",
+      "saveGame",
+    ]),
+    ...mapActions("settings", ["updateSetting"]),
+    ...mapActions("audio", ["updateVolume", "playVoice", "stopAllVoices"]),
+
     checkAudioSystemStatus() {
-      console.log('🔍 检查音频系统状态...')
-      console.log('音频模块状态:', {
-        isInitialized: this.$store.getters['audio/isInitialized'],
-        volumes: this.$store.getters['audio/volumes'],
-        audioManager: this.$store.getters['audio/audioManager']
-      })
-      
-      console.log('设置模块状态:', {
+      console.log("🔍 检查音频系统状态...");
+      console.log("音频模块状态:", {
+        isInitialized: this.$store.getters["audio/isInitialized"],
+        volumes: this.$store.getters["audio/volumes"],
+        audioManager: this.$store.getters["audio/audioManager"],
+      });
+
+      console.log("设置模块状态:", {
         masterVolume: this.settings?.masterVolume,
         sfxVolume: this.settings?.sfxVolume,
-        voiceVolume: this.settings?.voiceVolume
-      })
+        voiceVolume: this.settings?.voiceVolume,
+      });
     },
-    
+
     async onImageLoad() {
-      this.imageLoaded = true
+      this.imageLoaded = true;
     },
-    
+
     async makeChoice(choice) {
-      if (this.isProcessingChoice) return
-      
-      this.selectedChoice = choice.id
-      this.isProcessingChoice = true
-      
+      if (this.isProcessingChoice) return;
+
+      this.selectedChoice = choice.id;
+      this.isProcessingChoice = true;
+
       try {
         if (choice.effect) {
-          await this.executeChoiceEffect(choice)
+          await this.executeChoiceEffect(choice);
         }
-        
+
         setTimeout(async () => {
-          await this.loadScene(choice.next)
-          this.selectedChoice = null
-          this.isProcessingChoice = false
-          
+          await this.loadScene(choice.next);
+          this.selectedChoice = null;
+          this.isProcessingChoice = false;
+
           if (this.settings.saveProgress) {
-            this.autoSave()
+            this.autoSave();
           }
-        }, 500)
-        
+        }, 500);
       } catch (error) {
-        console.error('选择处理失败:', error)
-        this.isProcessingChoice = false
-        this.selectedChoice = null
+        console.error("选择处理失败:", error);
+        this.isProcessingChoice = false;
+        this.selectedChoice = null;
       }
     },
-    
+
     async executeChoiceEffect(choice) {
       if (choice.addItem) {
-        const item = choice.addItem
-        this.addToInventory(item)
-        this.newItems.add(item)
-        this.showMessage(`获得物品: ${item}`, 'success')
-        
+        const item = choice.addItem;
+        this.addToInventory(item);
+        this.newItems.add(item);
+        this.showMessage(`获得物品: ${item}`, "success");
+
         setTimeout(() => {
-          this.newItems.delete(item)
-        }, 3000)
+          this.newItems.delete(item);
+        }, 3000);
       }
-      
+
       if (choice.specialEffect) {
-        await this.handleSpecialEffect(choice.specialEffect)
+        await this.handleSpecialEffect(choice.specialEffect);
       }
     },
-    
+
     async handleSpecialEffect(effect) {
       switch (effect.type) {
-        case 'fadeTransition':
-          await this.fadeTransition()
-          break
-        case 'revealText':
-          await this.revealText()
-          break
+        case "fadeTransition":
+          await this.fadeTransition();
+          break;
+        case "revealText":
+          await this.revealText();
+          break;
         default:
-          console.warn('未知特殊效果:', effect)
+          console.warn("未知特殊效果:", effect);
       }
     },
-    
+
     async fadeTransition() {
-      return new Promise(resolve => {
-        const overlay = document.createElement('div')
-        overlay.className = 'fade-overlay'
-        document.body.appendChild(overlay)
-        
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = "fade-overlay";
+        document.body.appendChild(overlay);
+
         requestAnimationFrame(() => {
-          overlay.style.opacity = '1'
+          overlay.style.opacity = "1";
           setTimeout(() => {
-            document.body.removeChild(overlay)
-            resolve()
-          }, 800)
-        })
-      })
+            document.body.removeChild(overlay);
+            resolve();
+          }, 800);
+        });
+      });
     },
-    
+
     async revealText() {
-      const textElement = this.$el.querySelector('.scene-description')
-      if (!textElement) return
-      
-      const text = textElement.innerHTML
-      textElement.innerHTML = ''
-      textElement.style.opacity = '1'
-      textElement.innerHTML = text
+      const textElement = this.$el.querySelector(".scene-description");
+      if (!textElement) return;
+
+      const text = textElement.innerHTML;
+      textElement.innerHTML = "";
+      textElement.style.opacity = "1";
+      textElement.innerHTML = text;
     },
-    
+
     toggleVoice() {
       if (this.isPlayingVoice) {
-        this.stopAllVoices()
-        this.isPlayingVoice = false
+        this.stopAllVoices();
+        this.isPlayingVoice = false;
       } else {
         if (this.settings.voiceEnabled && this.currentScene?.voiceText) {
-          this.playVoice(this.currentScene.voiceText)
-          this.isPlayingVoice = true
+          this.playVoice(this.currentScene.voiceText);
+          this.isPlayingVoice = true;
         }
       }
     },
-    
+
     toggleInventory() {
-      this.showInventory = !this.showInventory
+      this.showInventory = !this.showInventory;
     },
-    
+
     showItemDetails(item) {
-      const itemData = this.getItemData(item)
+      const itemData = this.getItemData(item);
       if (itemData) {
-        this.selectedItem = itemData
-        this.showItemModal = true
+        this.selectedItem = itemData;
+        this.showItemModal = true;
       }
     },
-    
+
     getItemData(itemName) {
       // 简单的物品数据映射
       const items = {
-        '咖啡豆': {
-          name: '咖啡豆',
-          icon: '🫘',
-          description: '新鲜烘焙的咖啡豆，散发着诱人的香气。',
-          effects: ['可用于制作咖啡', '提升精神']
+        咖啡豆: {
+          name: "咖啡豆",
+          icon: "🫘",
+          description: "新鲜烘焙的咖啡豆，散发着诱人的香气。",
+          effects: ["可用于制作咖啡", "提升精神"],
         },
-        '牛奶': {
-          name: '牛奶',
-          icon: '🥛',
-          description: '新鲜的牛奶，质地醇厚。',
-          effects: ['可用于制作拿铁', '增加口感']
+        牛奶: {
+          name: "牛奶",
+          icon: "🥛",
+          description: "新鲜的牛奶，质地醇厚。",
+          effects: ["可用于制作拿铁", "增加口感"],
         },
-        '糖': {
-          name: '糖',
-          icon: '🍬',
-          description: '细腻的白糖。',
-          effects: ['可调节甜度', '增加风味']
-        }
-      }
-      return items[itemName] || null
+        糖: {
+          name: "糖",
+          icon: "🍬",
+          description: "细腻的白糖。",
+          effects: ["可调节甜度", "增加风味"],
+        },
+      };
+      return items[itemName] || null;
     },
-    
+
     getItemIcon(item) {
-      const itemData = this.getItemData(item)
-      return itemData?.icon || '📦'
+      const itemData = this.getItemData(item);
+      return itemData?.icon || "📦";
     },
-    
-    showMessage(text, type = 'info') {
-      this.message = { text, type }
+
+    showMessage(text, type = "info") {
+      this.message = { text, type };
       setTimeout(() => {
-        this.message = null
-      }, 3000)
+        this.message = null;
+      }, 3000);
     },
-    
+
     autoSave() {
       try {
-        this.saveGame()
-        console.log('✅ 自动保存成功')
+        this.saveGame();
+        console.log("✅ 自动保存成功");
       } catch (error) {
-        console.error('自动保存失败:', error)
+        console.error("自动保存失败:", error);
       }
     },
-    
+
     restartGame() {
-      this.$store.dispatch('game/restartGame')
-      this.showMessage('游戏已重新开始', 'info')
+      this.$store.dispatch("game/restartGame");
+      this.showMessage("游戏已重新开始", "info");
     },
-    
+
     backToMenu() {
-      console.log('🏠 返回首页...')
+      console.log("🏠 返回首页...");
       // 先更新Vuex状态
-      this.$store.dispatch('game/backToMenu')
+      this.$store.dispatch("game/backToMenu");
       // 然后跳转到主页
-      this.$router.push('/')
+      this.$router.push("/");
     },
-    
+
     showSceneHistory() {
-      const history = this.visitedScenes.map(id => {
-        const scene = this.$store.getters['game/getSceneById'](id)
-        return scene?.title || id
-      }).join(' → ')
-      
-      alert(`你的探索路径:\n${history}`)
+      const history = this.visitedScenes
+        .map((id) => {
+          const scene = this.$store.getters["game/getSceneById"](id);
+          return scene?.title || id;
+        })
+        .join(" → ");
+
+      alert(`你的探索路径:\n${history}`);
     },
-    
+
     // 重置场景描述滚动位置到顶部
     resetScrollPosition() {
       if (this.$refs.sceneDescription) {
-        this.$refs.sceneDescription.scrollTop = 0
+        this.$refs.sceneDescription.scrollTop = 0;
       }
     },
   },
-  
+
   watch: {
     currentSceneId(newVal, oldVal) {
       if (newVal !== oldVal) {
         // 场景切换时自动滚动到顶部
         this.$nextTick(() => {
-          this.resetScrollPosition()
-        })
+          this.resetScrollPosition();
+        });
       }
-    }
+    },
   },
-  
+
   mounted() {
-    this.checkAudioSystemStatus()
+    this.checkAudioSystemStatus();
   },
-  
+
   beforeUnmount() {
     if (this.isPlayingVoice) {
-      this.stopAllVoices()
+      this.stopAllVoices();
     }
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
@@ -481,28 +503,28 @@ export default {
   max-height: calc(100vh - 200px);
 }
 
- /* PC端布局 */
- .desktop-layout {
-   display: flex;
-   flex-direction: column;
-   align-items: center;
-   gap: 30px;
-   justify-content: center;
- }
- 
- /* 移动端布局 */
- .mobile-layout {
-   display: none;
-   flex-direction: column;
-   align-items: center;
-   gap: 20px;
- }
+/* PC端布局 */
+.desktop-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  justify-content: center;
+}
 
- /* 场景标题 */
- .scene-title {
-   text-align: center;
-   margin-bottom: 20px;
- }
+/* 移动端布局 */
+.mobile-layout {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* 场景标题 */
+.scene-title {
+  text-align: center;
+  margin-bottom: 20px;
+}
 
 /* 场景标题和进度 */
 .scene-title {
@@ -519,8 +541,13 @@ export default {
 }
 
 @keyframes glow {
-  from { text-shadow: 0 0 20px rgba(76, 201, 240, 0.5); }
-  to { text-shadow: 0 0 30px rgba(76, 201, 240, 0.8), 0 0 40px rgba(76, 201, 240, 0.3); }
+  from {
+    text-shadow: 0 0 20px rgba(76, 201, 240, 0.5);
+  }
+  to {
+    text-shadow: 0 0 30px rgba(76, 201, 240, 0.8),
+      0 0 40px rgba(76, 201, 240, 0.3);
+  }
 }
 
 .progress-bar {
@@ -610,7 +637,7 @@ export default {
 .choice-btn:hover {
   background: rgba(76, 201, 240, 0.2);
   border-color: #4cc9f0;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: 0 8px 25px rgba(76, 201, 240, 0.3);
 }
 
@@ -690,7 +717,7 @@ export default {
 }
 
 .inventory-item.item-new::after {
-  content: '新';
+  content: "新";
   position: absolute;
   top: -5px;
   right: -5px;
@@ -762,7 +789,9 @@ export default {
   box-shadow: 0 0 30px rgba(76, 201, 240, 0.3);
 }
 
-.restart-btn, .back-btn, .history-btn {
+.restart-btn,
+.back-btn,
+.history-btn {
   background: linear-gradient(45deg, #4cc9f0, #2a8bb8);
   border: none;
   color: white;
@@ -773,7 +802,9 @@ export default {
   transition: all 0.3s ease;
 }
 
-.restart-btn:hover, .back-btn:hover, .history-btn:hover {
+.restart-btn:hover,
+.back-btn:hover,
+.history-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(76, 201, 240, 0.4);
 }
@@ -872,8 +903,14 @@ export default {
 }
 
 @keyframes slideIn {
-  from { transform: translateX(100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 .game-message.success {
@@ -908,8 +945,13 @@ export default {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 /* 响应式设计 */
@@ -920,50 +962,50 @@ export default {
   .image-overlay {
     padding: 15px;
   }
-  
+
   .scene-title h2 {
     font-size: 1.8rem;
   }
-  
+
   .scene-description {
     font-size: 1.1rem;
     padding: 153x;
     max-height: 45vh;
   }
-  
+
   .choices {
     gap: 830;
     max-height: 25vh;
     padding-bottom: 15px;
   }
-  
+
   .choice-btn {
     padding: 12px 18px;
     font-size: 0.95rem;
-  lit-align: left;
+    text-align: left;
   }
-  
+
   .game-controls {
     padding: 8px 12px;
     gap: 8px;
   }
-  
+
   .control-btn {
     padding: 8px 10px;
     font-size: 0.85rem;
   }
-  
+
   .final-scene-actions {
     padding: 15px;
     gap: 8px;
     width: 90%;
   }
-  
+
   .modal-content {
     padding: 15px;
     margin: 15px;
   }
-  
+
   .progress-bar {
     width: 250px;
   }
@@ -973,37 +1015,37 @@ export default {
   .image-overlay {
     padding: 10px;
   }
-  
+
   .scene-title h2 {
     font-size: 1.5rem;
   }
-  
+
   .scene-description {
     font-size: 1rem;
     padding: 12px;
     max-height: 40vh;
   }
-  
+
   .choices {
     gap: 6px;
-    max-height: 20vh;
+    /* max-height: 20vh; */
   }
-  
+
   .choice-btn {
     padding: 10px 15px;
     font-size: 0.9rem;
     min-height: 45px;
     text-align: left;
   }
-  
+
   .progress-bar {
     width: 200px;
   }
-  
+
   .game-controls {
-    padding: 6px 10px;
+    padding: 14px 10px;
   }
-  
+
   .control-btn {
     padding: 6px 8px;
     font-size: 0.8rem;
