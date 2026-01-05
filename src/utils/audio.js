@@ -18,6 +18,7 @@ class VueAudioManager {
     
     // 音效文件映射
     this.soundFiles = {
+      // 音效
       'jazz': '/sounds/jazz.mp3',
       'rain': '/sounds/rain.mp3',
       'door': '/sounds/door.mp3',
@@ -29,7 +30,9 @@ class VueAudioManager {
       'key': '/sounds/key.mp3',
       'magic': '/sounds/magic.mp3',
       'mystery': '/sounds/mystery.mp3',
-      'revelation': '/sounds/revelation.mp3'
+      'revelation': '/sounds/revelation.mp3',
+      // 旁白
+      'voice_start': '/voice/voice_start.mp3',
     }
   }
 
@@ -52,29 +55,47 @@ class VueAudioManager {
   }
 
   async preloadSounds() {
+    console.log('🔄 开始预加载音效文件:', this.soundFiles);
+    
     const loadPromises = Object.entries(this.soundFiles).map(async ([key, url]) => {
       try {
+        console.log(`🔄 加载音效: ${key} -> ${url}`);
         const audio = new Audio()
         audio.preload = 'auto'
         audio.src = url
         
         // 等待音频加载
         await new Promise((resolve, reject) => {
-          audio.addEventListener('canplaythrough', resolve)
-          audio.addEventListener('error', reject)
-          // 设置超时
-          setTimeout(() => reject(new Error(`加载超时: ${key}`)), 5000)
+          const timeout = setTimeout(() => {
+            console.warn(`⏰ 音效加载超时: ${key}`);
+            reject(new Error(`加载超时: ${key}`));
+          }, 5000);
+          
+          audio.addEventListener('canplaythrough', () => {
+            clearTimeout(timeout);
+            console.log(`✅ 音效加载成功: ${key}`);
+            resolve();
+          });
+          audio.addEventListener('error', (error) => {
+            clearTimeout(timeout);
+            console.error(`❌ 音效加载失败: ${key}`, error);
+            reject(error);
+          });
         })
         
         this.sounds.set(key, audio)
+        console.log(`✅ 已添加到音效池: ${key}`);
       } catch (error) {
-        console.warn(`音效加载失败: ${key}`, error)
+        console.warn(`⚠️ 音效加载失败: ${key}`, error)
         // 创建空的音频对象避免错误
-        this.sounds.set(key, new Audio())
+        const emptyAudio = new Audio();
+        this.sounds.set(key, emptyAudio)
+        console.log(`⚠️ 已添加空音频对象: ${key}`);
       }
     })
 
     await Promise.allSettled(loadPromises)
+    console.log('🎵 预加载完成，可用音效:', Array.from(this.sounds.keys()));
   }
 
   async playSound(key, options = {}) {
@@ -118,29 +139,69 @@ class VueAudioManager {
   }
 
   async playVoice(voiceKey, onProgress) {
-    if (this.isMuted || this.isVoicePlaying) return
+    console.log('🎤 音频管理器开始播放语音:', voiceKey);
+    
+    if (this.isMuted || this.isVoicePlaying) {
+      console.log('⚠️ 语音播放被阻止:', { isMuted: this.isMuted, isVoicePlaying: this.isVoicePlaying });
+      return;
+    }
 
     try {
       this.isVoicePlaying = true
       
-      // 模拟语音播放进度
-      let progress = 0
-      const interval = setInterval(() => {
-        progress += 2
-        if (onProgress) onProgress(progress)
-        
-        if (progress >= 100) {
-          clearInterval(interval)
-          this.isVoicePlaying = false
-          if (onProgress) onProgress(100)
-        }
-      }, 100)
+      console.log('🔍 检查可用语音文件:', Array.from(this.sounds.keys()));
       
-      // 这里可以集成真实的语音播放逻辑
-      // 例如使用 Web Speech API 或预录制的语音文件
+      // 获取语音音频文件
+      const voiceAudio = this.sounds.get(voiceKey)
+      if (!voiceAudio) {
+        console.error(`❌ 语音文件不存在: ${voiceKey}`);
+        console.log('可用的语音文件:', Array.from(this.sounds.keys()));
+        this.isVoicePlaying = false
+        return
+      }
+      
+      console.log('✅ 找到语音文件:', voiceKey, voiceAudio);
+
+      // 设置语音音量
+      const voiceVolume = this.getEffectiveVolume('voice');
+      console.log('🔊 设置语音音量:', voiceVolume);
+      voiceAudio.volume = voiceVolume;
+      
+      // 播放语音文件
+      console.log('▶️ 开始播放语音文件...');
+      const playPromise = voiceAudio.play()
+      if (playPromise !== undefined) {
+        await playPromise
+        console.log('✅ 语音播放成功启动');
+      }
+      
+      // 监听播放结束
+      voiceAudio.addEventListener('ended', () => {
+        console.log('🎵 语音播放结束');
+        this.isVoicePlaying = false
+        if (onProgress) onProgress(100)
+      })
+      
+      // 监听播放错误
+      voiceAudio.addEventListener('error', (error) => {
+        console.error('❌ 语音播放错误:', error);
+        this.isVoicePlaying = false;
+      });
+      
+      // 如果有进度回调，也模拟进度更新
+      if (onProgress && voiceAudio.duration) {
+        const interval = setInterval(() => {
+          const progress = (voiceAudio.currentTime / voiceAudio.duration) * 100
+          if (onProgress) onProgress(Math.min(progress, 100))
+          
+          if (voiceAudio.ended || progress >= 100) {
+            clearInterval(interval)
+          }
+        }, 100)
+      }
       
     } catch (error) {
-      console.error('播放语音失败:', error)
+      console.error('❌ 播放语音失败:', error)
       this.isVoicePlaying = false
     }
   }

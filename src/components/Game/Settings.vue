@@ -263,7 +263,7 @@ export default {
       
       // 显示实时生效提示
       if (key.includes('Volume')) {
-        this.showMessage(`音量设置已实时生效: ${value}%`)
+        // this.showMessage(`音量设置已实时生效: ${value}%`)
       }
     },
     

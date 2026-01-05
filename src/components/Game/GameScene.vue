@@ -27,11 +27,34 @@
 
         <!-- 主要内容区域 -->
         <div class="content-area">
+          <!-- 场景描述 -->
           <div
             class="scene-description"
             v-html="formattedDescription"
             ref="sceneDescription"
           ></div>
+
+          <!-- 语音文本（旁白）显示区域 -->
+          <div
+            v-if="currentScene.voiceText && settings.voiceEnabled"
+            class="voice-text"
+            :class="{ 'voice-playing': isPlayingVoice }"
+          >
+            <div class="voice-text-content">
+              <span class="voice-label">💬</span>
+              <span class="voice-text-value">{{ currentScene.voiceText }}</span>
+              <button 
+                v-if="settings.voiceEnabled" 
+                @click="toggleVoice" 
+                class="voice-control-btn"
+                :class="{ 'voice-playing-btn': isPlayingVoice }"
+                :title="isPlayingVoice ? '停止朗读' : '播放语音'"
+              >
+                <span v-if="!isPlayingVoice">🔊</span>
+                <span v-else>🔇</span>
+              </button>
+            </div>
+          </div>
 
           <!-- 选择按钮 -->
           <div class="choices">
@@ -322,10 +345,35 @@ export default {
         this.isPlayingVoice = false;
       } else {
         if (this.settings.voiceEnabled && this.currentScene?.voiceText) {
-          this.playVoice(this.currentScene.voiceText);
+          // 根据场景ID或文本特征选择对应的语音文件
+          const voiceKey = this.getVoiceKeyForScene();
+          console.log('🎤 开始播放语音:', voiceKey);
+          this.playVoice({ key: voiceKey });
           this.isPlayingVoice = true;
         }
       }
+    },
+
+    getVoiceKeyForScene() {
+      // 根据场景ID或文本内容选择对应的语音文件
+      const sceneId = this.currentSceneId;
+      console.log('🔍 获取语音文件，场景ID:', sceneId);
+      
+      // 如果是开始场景，使用voice_start
+      if (sceneId === 'start') {
+        console.log('✅ 使用开始场景语音文件');
+        return 'voice_start';
+      }
+      
+      // 如果是数字场景，可以根据数字范围映射不同语音文件
+      if (sceneId && !isNaN(parseInt(sceneId))) {
+        console.log('✅ 使用数字场景语音文件');
+        return 'voice_start';
+      }
+      
+      // 默认使用voice_start
+      console.log('✅ 使用默认语音文件');
+      return 'voice_start';
     },
 
     toggleInventory() {
@@ -577,7 +625,7 @@ export default {
   text-align: center;
   font-size: 1.3rem;
   line-height: 1.8;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   background: rgba(0, 0, 0, 0.3);
   padding: 20px;
   border-radius: 10px;
@@ -589,6 +637,98 @@ export default {
   scrollbar-width: thin;
   scrollbar-color: rgba(76, 201, 240, 0.5) rgba(0, 0, 0, 0.3);
   word-wrap: break-word;
+}
+
+/* 语音文本（旁白）样式 */
+.voice-text {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(76, 201, 240, 0.3);
+  border-radius: 10px;
+  padding: 15px 20px;
+  margin-bottom: 20px;
+  max-width: 800px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.5s ease-in;
+}
+
+.voice-text.voice-playing {
+  border-color: #4cc9f0;
+  box-shadow: 0 0 20px rgba(76, 201, 240, 0.3);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.voice-text-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.voice-label {
+  font-size: 1.2rem;
+  color: #4cc9f0;
+}
+
+.voice-text-value {
+  font-size: 1.1rem;
+  color: #e6e6e6;
+  line-height: 1.6;
+  font-style: italic;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  flex: 1;
+  text-align: left;
+}
+
+.voice-control-btn {
+  background: rgba(76, 201, 240, 0.1);
+  border: 1px solid rgba(76, 201, 240, 0.3);
+  border-radius: 5px;
+  color: #4cc9f0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.voice-control-btn:hover {
+  background: rgba(76, 201, 240, 0.2);
+  border-color: #4cc9f0;
+  transform: scale(1.05);
+}
+
+.voice-control-btn.voice-playing-btn {
+  background: rgba(76, 201, 240, 0.2);
+  border-color: #4cc9f0;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 10px rgba(76, 201, 240, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(76, 201, 240, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 10px rgba(76, 201, 240, 0.2);
+  }
 }
 
 /* 选择按钮 */
@@ -969,8 +1109,18 @@ export default {
 
   .scene-description {
     font-size: 1.1rem;
-    padding: 153x;
-    max-height: 45vh;
+    padding: 15px;
+    max-height: 35vh;
+  }
+
+  /* 移动端语音文本样式 */
+  .voice-text {
+    padding: 12px 15px;
+    margin-bottom: 15px;
+  }
+
+  .voice-text-value {
+    font-size: 1rem;
   }
 
   .choices {
@@ -1023,7 +1173,17 @@ export default {
   .scene-description {
     font-size: 1rem;
     padding: 12px;
-    max-height: 40vh;
+    max-height: 30vh;
+  }
+
+  /* 小屏设备语音文本样式 */
+  .voice-text {
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .voice-text-value {
+    font-size: 0.95rem;
   }
 
   .choices {
