@@ -14,6 +14,7 @@ class VueAudioManager {
     }
     this.onVolumeChangeCallbacks = []
     this.pendingMusicRestore = [] // 新增：待恢复的背景音乐列表
+    this.currentAmbient = [] // 新增：当前播放的环境音效
     
     // 音效文件映射
     this.soundFiles = {
@@ -314,7 +315,16 @@ class VueAudioManager {
 
   fadeOutAmbient(duration = 1000, keepSounds = []) {
     this.currentSounds.forEach(audio => {
-      if (!keepSounds.includes(audio)) {
+      // 只对环境音效执行淡出操作
+      let isAmbient = false;
+      for (let [key, value] of this.sounds.entries()) {
+        if (value === audio && (key === 'jazz' || key === 'rain')) {
+          isAmbient = true;
+          break;
+        }
+      }
+      
+      if (isAmbient && !keepSounds.includes(audio)) {
         const fadeOut = setInterval(() => {
           if (audio.volume > 0.1) {
             audio.volume -= 0.1
@@ -330,16 +340,32 @@ class VueAudioManager {
   }
 
   async playSceneAudio(scene) {
-    // 停止之前的环境音效
-    this.fadeOutAmbient(500)
-    
     // 延迟播放新场景音效
     setTimeout(async () => {
-      // 播放环境音效
+      // 检查环境音效是否需要切换
       if (scene.ambient) {
-        scene.ambient.forEach(soundKey => {
-          this.playSound(soundKey, { loop: true, volume: 0.3 })
-        })
+        // 检查新场景的环境音效与当前播放的差异
+        const ambientChanges = this.getAmbientChanges(scene.ambient);
+        
+        // 如果有需要停止的音效，先停止
+        if (ambientChanges.toStop.length > 0) {
+          this.fadeOutSpecificAmbient(ambientChanges.toStop, 500);
+        }
+        
+        // 等待500ms后开始播放新的环境音效
+        setTimeout(() => {
+          // 播放新的环境音效
+          ambientChanges.toPlay.forEach(soundKey => {
+            this.playSound(soundKey, { loop: true, volume: 0.3 });
+          });
+          
+          // 更新当前环境音效记录
+          this.currentAmbient = [...scene.ambient];
+        }, 500);
+      } else {
+        // 新场景没有环境音效，停止当前播放的环境音效
+        this.fadeOutAmbient(500);
+        this.currentAmbient = [];
       }
       
       // 播放场景主音效
@@ -349,6 +375,70 @@ class VueAudioManager {
         }, 500)
       }
     }, 300)
+  }
+  
+  // 获取需要变更的环境音效
+  getAmbientChanges(newAmbient) {
+    const result = {
+      toPlay: [], // 需要新播放的环境音效
+      toStop: []  // 需要停止的环境音效
+    };
+    
+    // 如果当前没有播放环境音效，需要播放所有新环境音效
+    if (!this.currentAmbient || this.currentAmbient.length === 0) {
+      result.toPlay = [...newAmbient];
+      return result;
+    }
+    
+    // 如果新场景没有环境音效，需要停止所有当前播放的环境音效
+    if (!newAmbient || newAmbient.length === 0) {
+      result.toStop = [...this.currentAmbient];
+      return result;
+    }
+    
+    // 找出需要停止的环境音效（当前播放但新场景不需要的）
+    for (let sound of this.currentAmbient) {
+      if (!newAmbient.includes(sound)) {
+        result.toStop.push(sound);
+      }
+    }
+    
+    // 找出需要播放的新环境音效（新场景需要但当前没有播放的）
+    for (let sound of newAmbient) {
+      if (!this.currentAmbient.includes(sound)) {
+        result.toPlay.push(sound);
+      }
+    }
+    
+    return result;
+  }
+  
+  // 停止特定的环境音效
+  fadeOutSpecificAmbient(soundsToStop, duration = 1000) {
+    this.currentSounds.forEach(audio => {
+      // 检查当前音效是否在需要停止的列表中
+      let isTargetSound = false;
+      for (let soundKey of soundsToStop) {
+        const soundAudio = this.sounds.get(soundKey);
+        if (soundAudio === audio) {
+          isTargetSound = true;
+          break;
+        }
+      }
+      
+      if (isTargetSound) {
+        const fadeOut = setInterval(() => {
+          if (audio.volume > 0.1) {
+            audio.volume -= 0.1
+          } else {
+            audio.pause()
+            audio.currentTime = 0
+            this.currentSounds.delete(audio)
+            clearInterval(fadeOut)
+          }
+        }, duration / 10)
+      }
+    })
   }
 
   pauseAudioContext() {
