@@ -111,8 +111,9 @@ class VueAudioManager {
       // 重置音频
       audio.currentTime = 0
       
-      // 设置音量
-      const volume = (options.volume || 1) * this.getEffectiveVolume('sfx')
+      // 设置音量 - 根据音频类型应用相应的音量
+      const volumeType = this.getAudioType(key);
+      const volume = (options.volume || 1) * this.getEffectiveVolume(volumeType)
       audio.volume = Math.min(volume, 1)
       
       // 设置循环
@@ -208,6 +209,13 @@ class VueAudioManager {
 
   stopAllVoices() {
     this.isVoicePlaying = false
+    // 实际停止所有正在播放的语音文件
+    this.sounds.forEach((audio, key) => {
+      if (key.startsWith('voice_')) {
+        audio.pause()
+        audio.currentTime = 0
+      }
+    })
   }
 
   stopAllSounds() {
@@ -355,6 +363,9 @@ class VueAudioManager {
     // 根据音效键确定音频类型
     if (['jazz', 'rain'].includes(soundKey)) {
       return 'music'
+    }
+    if (soundKey.startsWith('voice_')) {
+      return 'voice'
     }
     return 'sfx'
   }

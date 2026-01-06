@@ -2,7 +2,7 @@
   <div class="game-start">
     <div class="start-container">
       <div class="start-header">
-        <h1 class="start-title">深夜咖啡馆</h1>
+        <h1 class="start-title">街角的暖光</h1>
         <p class="start-subtitle">完整互动故事</p>
         <div class="title-decoration">
           <div class="coffee-cup">☕</div>
@@ -14,11 +14,11 @@
       <div class="start-buttons">
         <button @click="handleStartNewGame" class="start-btn">
           <span class="btn-icon">🚪</span>
-          进入咖啡馆
+          进入故事
         </button>
         <button v-if="hasGameSave" @click="handleContinueGame" class="continue-btn">
           <span class="btn-icon">▶</span>
-          继续游戏
+          继续故事
         </button>
         <button @click="showLoadModal = true" class="secondary-btn">
           <span class="btn-icon">📂</span>
@@ -52,7 +52,7 @@
       <div class="modal-content" @click.stop>
         <h3>制作人员</h3>
         <div class="credits-content">
-          <p><strong>策划 & 编程:</strong> 深夜咖啡馆开发团队</p>
+          <p><strong>策划 & 编程:</strong> 街角的暖光开发团队</p>
           <p><strong>美术设计:</strong> AI生成图像</p>
           <p><strong>音效制作:</strong> 开源音频库</p>
           <p><strong>特别鸣谢:</strong> Vue.js 社区</p>

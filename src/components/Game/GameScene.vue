@@ -12,7 +12,7 @@
 
       <div class="image-overlay">
         <!-- 场景标题和进度 -->
-        <div class="scene-title">
+        <!-- <div class="scene-title">
           <h2>{{ currentScene.title }}</h2>
           <div class="progress-bar">
             <div
@@ -23,7 +23,7 @@
           <div class="progress-text">
             {{ visitedScenes.length }} / {{ totalScenes }} 场景已探索
           </div>
-        </div>
+        </div> -->
 
         <!-- 主要内容区域 -->
         <div class="content-area">
@@ -204,6 +204,7 @@ export default {
         sfxVolume: settings.sfxVolume ?? 70,
         voiceVolume: settings.voiceVolume ?? 100,
         voiceEnabled: settings.voiceEnabled ?? true,
+        autoPlay: settings.autoPlay ?? true,
         showHints: settings.showHints ?? true,
         saveProgress: settings.saveProgress ?? true,
       };
@@ -355,6 +356,12 @@ export default {
     },
 
     getVoiceKeyForScene() {
+      // 优先使用场景数据中指定的voice字段
+      if (this.currentScene && this.currentScene.voice) {
+        console.log('✅ 使用场景数据中指定的语音文件:', this.currentScene.voice);
+        return this.currentScene.voice;
+      }
+      
       // 根据场景ID或文本内容选择对应的语音文件
       const sceneId = this.currentSceneId;
       console.log('🔍 获取语音文件，场景ID:', sceneId);
@@ -464,14 +471,30 @@ export default {
         this.$refs.sceneDescription.scrollTop = 0;
       }
     },
+
+    // 自动播放语音
+    playVoiceAutomatically() {
+      if (this.settings.autoPlay && this.settings.voiceEnabled && this.currentScene?.voiceText) {
+        // 根据场景ID或文本特征选择对应的语音文件
+        const voiceKey = this.getVoiceKeyForScene();
+        console.log('🎤 自动播放语音:', voiceKey);
+        this.playVoice({ key: voiceKey });
+        this.isPlayingVoice = true;
+      }
+    },
   },
 
   watch: {
     currentSceneId(newVal, oldVal) {
       if (newVal !== oldVal) {
+        // 场景切换时停止当前播放的语音
+        this.stopAllVoices();
+        this.isPlayingVoice = false;
         // 场景切换时自动滚动到顶部
         this.$nextTick(() => {
           this.resetScrollPosition();
+          // 自动播放新场景的语音（如果有）
+          this.playVoiceAutomatically();
         });
       }
     },
@@ -479,6 +502,8 @@ export default {
 
   mounted() {
     this.checkAudioSystemStatus();
+    // 进入游戏时自动播放语音
+    this.playVoiceAutomatically();
   },
 
   beforeUnmount() {
