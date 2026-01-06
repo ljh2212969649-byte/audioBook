@@ -20,10 +20,10 @@
           <span class="btn-icon">▶</span>
           继续故事
         </button>
-        <button @click="showLoadModal = true" class="secondary-btn">
+        <!-- <button @click="showLoadModal = true" class="secondary-btn">
           <span class="btn-icon">📂</span>
           加载存档
-        </button>
+        </button> -->
         <button @click="showCredits = true" class="secondary-btn">制作人员</button>
         <button @click="$router.push('/settings')" class="secondary-btn">设置</button>
       </div>

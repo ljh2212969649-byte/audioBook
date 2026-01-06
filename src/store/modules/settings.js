@@ -9,7 +9,8 @@ const state = () => ({
     autoPlay: true,
     // 游戏相关设置
     showHints: true,
-    saveProgress: true
+    saveProgress: true,
+    textSpeed: 3
   }
 })
 
@@ -50,6 +51,10 @@ const mutations = {
 
   SET_SAVEPROGRESS(state, enabled) {
     state.gameSettings.saveProgress = enabled
+  },
+  
+  SET_TEXTSPEED(state, speed) {
+    state.gameSettings.textSpeed = speed
   }
 }
 
@@ -138,6 +143,7 @@ const getters = {
   // 游戏相关
   showHints: (state) => state.gameSettings.showHints,
   saveProgress: (state) => state.gameSettings.saveProgress,
+  textSpeed: (state) => state.gameSettings.textSpeed,
   // 全部设置
   allSettings: (state) => state.gameSettings
 }

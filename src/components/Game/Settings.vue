@@ -101,7 +101,7 @@
       <div class="settings-section">
         <h2>🎮 游戏设置</h2>
         
-        <div class="setting-item">
+        <!-- <div class="setting-item">
           <label class="checkbox-label">
             <input
               type="checkbox"
@@ -111,7 +111,7 @@
             />
             显示提示
           </label>
-        </div>
+        </div> -->
         
         <div class="setting-item">
           <label class="checkbox-label">
@@ -146,7 +146,7 @@
         </div>
       </div>
       
-      <div class="settings-section">
+      <!-- <div class="settings-section">
         <h2>💾 数据管理</h2>
         
         <div class="setting-item">
@@ -166,7 +166,7 @@
             清除所有数据
           </button>
         </div>
-      </div>
+      </div> -->
       
       <div class="back-button-container">
         <button @click="saveAllSettings" class="save-button">

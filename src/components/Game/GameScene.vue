@@ -177,6 +177,8 @@ export default {
       isProcessingChoice: false,
       message: null,
       newItems: new Set(),
+      displayedText: '',
+      typewriterTimer: null,
     };
   },
   computed: {
@@ -207,12 +209,14 @@ export default {
         autoPlay: settings.autoPlay ?? true,
         showHints: settings.showHints ?? true,
         saveProgress: settings.saveProgress ?? true,
+        textSpeed: settings.textSpeed ?? 3,
       };
     },
 
     formattedDescription() {
       if (!this.currentScene?.text) return "";
-      return this.currentScene.text.replace(/\n/g, "<br>");
+      // 使用displayedText作为当前显示的文本，替换换行符为<br>
+      return this.displayedText.replace(/\n/g, "<br>");
     },
 
     progressPercent() {
@@ -330,14 +334,51 @@ export default {
       });
     },
 
-    async revealText() {
-      const textElement = this.$el.querySelector(".scene-description");
-      if (!textElement) return;
+    // 打字机效果显示文本
+    typewriterText() {
+      // 清除之前的定时器
+      if (this.typewriterTimer) {
+        clearInterval(this.typewriterTimer);
+        this.typewriterTimer = null;
+      }
 
-      const text = textElement.innerHTML;
-      textElement.innerHTML = "";
-      textElement.style.opacity = "1";
-      textElement.innerHTML = text;
+      if (!this.currentScene?.text) {
+        this.displayedText = "";
+        return;
+      }
+
+      const fullText = this.currentScene.text;
+      let index = 0;
+      this.displayedText = "";
+
+      // 根据textSpeed设置计算打字速度（单位：毫秒/字符）
+      // textSpeed范围是1-5，速度1最慢，速度5最快
+      const speedMap = {
+        1: 200, // 最慢
+        2: 100,
+        3: 50,  // 正常
+        4: 30,
+        5: 15   // 最快
+      };
+
+      const speed = speedMap[this.settings.textSpeed] || speedMap[3];
+
+      // 开始打字机效果
+      this.typewriterTimer = setInterval(() => {
+        if (index < fullText.length) {
+          this.displayedText += fullText.charAt(index);
+          index++;
+        } else {
+          // 文本显示完成，清除定时器
+          clearInterval(this.typewriterTimer);
+          this.typewriterTimer = null;
+        }
+      }, speed);
+    },
+
+    async revealText() {
+      // 使用打字机效果代替原来的直接显示
+      this.typewriterText();
     },
 
     toggleVoice() {
@@ -493,6 +534,8 @@ export default {
         // 场景切换时自动滚动到顶部
         this.$nextTick(() => {
           this.resetScrollPosition();
+          // 使用打字机效果显示新场景的文本
+          this.typewriterText();
           // 自动播放新场景的语音（如果有）
           this.playVoiceAutomatically();
         });
@@ -502,6 +545,8 @@ export default {
 
   mounted() {
     this.checkAudioSystemStatus();
+    // 使用打字机效果显示初始场景的文本
+    this.typewriterText();
     // 进入游戏时自动播放语音
     this.playVoiceAutomatically();
   },

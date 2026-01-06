@@ -21,6 +21,7 @@ class VueAudioManager {
       // 音效
       'jazz': '/sounds/jazz.mp3',
       'rain': '/sounds/rain.mp3',
+      'city_distant': '/sounds/city_distant.m4a',
       'door': '/sounds/door.mp3',
       'page': '/sounds/page.mp3',
       'coffee': '/sounds/coffee.mp3',
@@ -33,6 +34,11 @@ class VueAudioManager {
       'revelation': '/sounds/revelation.mp3',
       // 旁白
       'voice_start': '/voice/voice_start.mp3',
+      'voice_scene1': '/voice/voice_scene1.mp3',
+      'voice_scene1alt': '/voice/voice_scene1alt.mp3',
+      'voice_scene2': '/voice/voice_scene2.mp3',
+      'voice_scene2a': '/voice/voice_scene2a.mp3',
+      'voice_scene2b': '/voice/voice_scene2b.mp3',
     }
   }
 
