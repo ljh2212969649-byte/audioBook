@@ -18,10 +18,10 @@ class VueAudioManager {
     
     // 音效文件映射
     this.soundFiles = {
-      // 音效
+      // 音效-背景音
       'jazz': '/sounds/jazz.mp3',
       'rain': '/sounds/rain.mp3',
-      'city_distant': '/sounds/city_distant.m4a',
+      'city_distant': '/sounds/city_distant.mp3',
       'door': '/sounds/door.mp3',
       'page': '/sounds/page.mp3',
       'coffee': '/sounds/coffee.mp3',
@@ -117,8 +117,8 @@ class VueAudioManager {
       // 重置音频
       audio.currentTime = 0
       
-      // 设置音量 - 根据音频类型应用相应的音量
-      const volumeType = this.getAudioType(key);
+      // 设置音量 - 根据指定类型或自动检测应用相应的音量
+      const volumeType = options.volumeType || this.getAudioType(key);
       const volume = (options.volume || 1) * this.getEffectiveVolume(volumeType)
       audio.volume = Math.min(volume, 1)
       
@@ -225,11 +225,22 @@ class VueAudioManager {
   }
 
   stopAllSounds() {
+    // 停止所有当前播放的非循环音效
     this.currentSounds.forEach(audio => {
       audio.pause()
       audio.currentTime = 0
     })
     this.currentSounds.clear()
+    
+    // 停止所有环境音效
+    this.currentAmbient.forEach(soundKey => {
+      const audio = this.sounds.get(soundKey)
+      if (audio) {
+        audio.pause()
+        audio.currentTime = 0
+      }
+    })
+    this.currentAmbient = []
   }
 
   setVolume(type, value) {
@@ -253,12 +264,12 @@ class VueAudioManager {
       if (value === 0) {
         this.stopAudioForType(type)
       } else if (previousValue === 0 && value > 0) {
-        // 如果是从0恢复音量，重新播放之前被停止的背景音乐
+        // 如果是从0恢复音量，重新播放之前被停止的音频
         this.restoreAudioForType(type)
+      } else {
+        // 音量不是从0恢复，只更新音量不重新播放
+        this.refreshAllAudioVolumes()
       }
-      
-      // 强制刷新所有正在播放的音频音量
-      this.refreshAllAudioVolumes()
     } else {
       console.warn(`未知的音量类型: ${type}`)
     }
@@ -266,28 +277,48 @@ class VueAudioManager {
   
   // 恢复指定类型的音频
   restoreAudioForType(type) {
-    if (type === 'master' || type === 'music') {
-      // 检查是否有待恢复的背景音乐
-      if (this.pendingMusicRestore && this.pendingMusicRestore.length > 0) {
-        this.pendingMusicRestore.forEach(({ key, audio }) => {
-          try {
-            // 重新开始播放
-            audio.currentTime = 0
-            const playPromise = audio.play()
-            if (playPromise !== undefined) {
-              playPromise.then(() => {
-                console.log(`已恢复背景音乐: ${key}`)
-              }).catch(error => {
-                console.warn(`恢复背景音乐失败: ${key}`, error)
-              })
-            }
-          } catch (error) {
-            console.warn(`恢复音频失败: ${key}`, error)
+    // 检查是否有待恢复的音频
+    if (this.pendingMusicRestore && this.pendingMusicRestore.length > 0) {
+      // 过滤出需要恢复的音频类型
+      const audioToRestore = this.pendingMusicRestore.filter(({ key, volumeType: savedVolumeType }) => {
+        if (type === 'master') return true;
+        // 使用保存的volumeType，如果没有则使用当前类型
+        return savedVolumeType === type || this.getAudioType(key) === type;
+      });
+      
+      // 重新开始播放
+      audioToRestore.forEach(({ key, audio, volumeType: savedVolumeType }) => {
+        try {
+          // 重新设置音量 - 优先使用保存的volumeType
+          const volumeType = savedVolumeType || this.getAudioType(key);
+          const effectiveVolume = this.getEffectiveVolume(volumeType);
+          audio.volume = effectiveVolume;
+          
+          // 重新开始播放
+          audio.currentTime = 0;
+          const playPromise = audio.play();
+          if (playPromise !== undefined) {
+            playPromise.then(() => {
+              console.log(`已恢复音频: ${key} (类型: ${volumeType})`);
+            }).catch(error => {
+              console.warn(`恢复音频失败: ${key}`, error);
+            });
           }
-        })
-        // 清除恢复列表
-        this.pendingMusicRestore = []
-      }
+          
+          // 如果是环境音效，确保它在currentAmbient列表中
+          if (this.currentAmbient.includes(key)) {
+            // 环境音效需要循环播放
+            audio.loop = true;
+          }
+        } catch (error) {
+          console.warn(`恢复音频失败: ${key}`, error);
+        }
+      });
+      
+      // 从待恢复列表中移除已恢复的音频
+      this.pendingMusicRestore = this.pendingMusicRestore.filter(
+        item => !audioToRestore.includes(item)
+      );
     }
   }
   
@@ -300,21 +331,33 @@ class VueAudioManager {
       // 如果是主音量，停止所有音频
       this.stopAllSounds()
       this.stopAllVoices()
-    } else if (type === 'music') {
-      // 停止环境音乐并记录状态
+      // 记录所有正在播放的音频
       this.sounds.forEach((audio, key) => {
-        if (['jazz', 'rain'].includes(key) && !audio.paused) {
+        if (!audio.paused && audio.currentTime > 0) {
+          // 对于环境音效，使用'sfx'类型
+          const volumeType = this.currentAmbient.includes(key) ? 'sfx' : this.getAudioType(key);
+          previouslyPlaying.push({ key, audio, volumeType })
+        }
+      })
+    } else if (type === 'music') {
+      // 停止音乐类型的音频并记录状态
+      this.sounds.forEach((audio, key) => {
+        if (this.getAudioType(key) === 'music' && !audio.paused) {
           audio.pause()
           audio.currentTime = 0
-          previouslyPlaying.push({ key, audio })
+          previouslyPlaying.push({ key, audio, volumeType: 'music' })
         }
       })
     } else if (type === 'sfx') {
-      // 停止音效
+      // 停止音效类型的音频并记录状态（包括环境音效）
       this.sounds.forEach((audio, key) => {
-        if (!['jazz', 'rain'].includes(key) && !audio.paused) {
+        // 环境音效属于sfx类型，无论getAudioType返回什么
+        const isAmbient = this.currentAmbient.includes(key);
+        const audioType = this.getAudioType(key);
+        if ((audioType === 'sfx' || isAmbient) && !audio.paused) {
           audio.pause()
           audio.currentTime = 0
+          previouslyPlaying.push({ key, audio, volumeType: 'sfx' })
         }
       })
     } else if (type === 'voice') {
@@ -324,10 +367,11 @@ class VueAudioManager {
     
     // 存储播放状态以便恢复
     if (previouslyPlaying.length > 0) {
-      this.pendingMusicRestore = previouslyPlaying
+      this.pendingMusicRestore = [...this.pendingMusicRestore, ...previouslyPlaying]
     }
     
     console.log(`已停止 ${type} 类型的所有音频`)
+    console.log(`待恢复的音频列表:`, this.pendingMusicRestore.map(item => item.key))
   }
   
   // 注册同步回调
@@ -347,29 +391,38 @@ class VueAudioManager {
     // 刷新所有音频对象的音量设置
     this.currentSounds.forEach(audio => {
       if (audio && audio.volume !== undefined) {
-        // 重新计算有效音量
-        const currentVolume = audio.volume
-        const effectiveVolume = this.getEffectiveVolume('sfx')
-        audio.volume = Math.min(currentVolume, effectiveVolume)
+        // 找出音频对应的键
+        let foundKey = null;
+        for (let [key, value] of this.sounds.entries()) {
+          if (value === audio) {
+            foundKey = key;
+            break;
+          }
+        }
+        // 根据音频类型计算有效音量
+        const volumeType = foundKey ? this.getAudioType(foundKey) : 'sfx';
+        const effectiveVolume = this.getEffectiveVolume(volumeType);
+        audio.volume = effectiveVolume;
       }
     })
     
-    // 强制刷新正在播放的音效
+    // 强制刷新所有音频的音量，包括当前环境音效列表中的音频
     this.sounds.forEach((audio, key) => {
-      if (!audio.paused && audio.currentTime > 0) {
-        const volumeType = this.getAudioType(key)
-        const effectiveVolume = this.getEffectiveVolume(volumeType)
-        audio.volume = effectiveVolume
-        console.log(`强制刷新音频音量: ${key} = ${effectiveVolume}`)
+      // 检查是否是当前环境音效
+      const isAmbient = this.currentAmbient.includes(key);
+      // 更新音量，不管是否暂停（暂停的音频在恢复时会使用新音量）
+      const volumeType = this.getAudioType(key);
+      const effectiveVolume = this.getEffectiveVolume(volumeType);
+      audio.volume = effectiveVolume;
+      // 只在控制台显示环境音效和正在播放的音频
+      if (isAmbient || (!audio.paused && audio.currentTime > 0)) {
+        console.log(`强制刷新音频音量: ${key} = ${effectiveVolume}`);
       }
     })
   }
 
   getAudioType(soundKey) {
     // 根据音效键确定音频类型
-    if (['jazz', 'rain'].includes(soundKey)) {
-      return 'music'
-    }
     if (soundKey.startsWith('voice_')) {
       return 'voice'
     }
@@ -396,7 +449,7 @@ class VueAudioManager {
       // 只对环境音效执行淡出操作
       let isAmbient = false;
       for (let [key, value] of this.sounds.entries()) {
-        if (value === audio && (key === 'jazz' || key === 'rain')) {
+        if (value === audio && this.currentAmbient.includes(key)) {
           isAmbient = true;
           break;
         }
@@ -432,9 +485,9 @@ class VueAudioManager {
         
         // 等待500ms后开始播放新的环境音效
         setTimeout(() => {
-          // 播放新的环境音效
+          // 播放新的环境音效，明确指定为sfx类型
           ambientChanges.toPlay.forEach(soundKey => {
-            this.playSound(soundKey, { loop: true, volume: 0.3 });
+            this.playSound(soundKey, { loop: true, volume: 0.3, volumeType: 'sfx' });
           });
           
           // 更新当前环境音效记录
@@ -446,10 +499,10 @@ class VueAudioManager {
         this.currentAmbient = [];
       }
       
-      // 播放场景主音效
+      // 播放场景主音效，明确指定为music类型
       if (scene.audio) {
         setTimeout(() => {
-          this.playSound(scene.audio, { volume: 0.8 })
+          this.playSound(scene.audio, { volume: 0.8, volumeType: 'music' })
         }, 500)
       }
     }, 300)
@@ -493,13 +546,37 @@ class VueAudioManager {
   
   // 停止特定的环境音效
   fadeOutSpecificAmbient(soundsToStop, duration = 1000) {
+    // 检查并停止循环播放的环境音（这些不会在currentSounds中）
+    for (let soundKey of soundsToStop) {
+      const audio = this.sounds.get(soundKey);
+      if (audio) {
+        const fadeOut = setInterval(() => {
+          if (audio.volume > 0.1) {
+            audio.volume -= 0.1
+          } else {
+            audio.pause()
+            audio.currentTime = 0
+            clearInterval(fadeOut)
+            // 从当前环境音效列表中移除
+            const index = this.currentAmbient.indexOf(soundKey);
+            if (index > -1) {
+              this.currentAmbient.splice(index, 1);
+            }
+          }
+        }, duration / 10)
+      }
+    }
+    
+    // 检查并停止在currentSounds中的音频
     this.currentSounds.forEach(audio => {
       // 检查当前音效是否在需要停止的列表中
       let isTargetSound = false;
-      for (let soundKey of soundsToStop) {
-        const soundAudio = this.sounds.get(soundKey);
+      let soundKey = null;
+      for (let key of soundsToStop) {
+        const soundAudio = this.sounds.get(key);
         if (soundAudio === audio) {
           isTargetSound = true;
+          soundKey = key;
           break;
         }
       }
@@ -513,6 +590,11 @@ class VueAudioManager {
             audio.currentTime = 0
             this.currentSounds.delete(audio)
             clearInterval(fadeOut)
+            // 从当前环境音效列表中移除
+            const index = this.currentAmbient.indexOf(soundKey);
+            if (index > -1) {
+              this.currentAmbient.splice(index, 1);
+            }
           }
         }, duration / 10)
       }

@@ -30,9 +30,22 @@
           <!-- 场景描述 -->
           <div
             class="scene-description"
-            v-html="formattedDescription"
             ref="sceneDescription"
-          ></div>
+          >
+            <div 
+              v-if="currentScene?.text" 
+              class="typewriter-text"
+            >
+              <span 
+                v-for="(char, index) in currentScene.text" 
+                :key="index"
+                class="typewriter-char"
+                :class="{ 'visible': index < displayedTextLength }"
+              >
+                {{ char }}
+              </span>
+            </div>
+          </div>
 
           <!-- 语音文本（旁白）显示区域 -->
           <div
@@ -167,20 +180,20 @@ import { mapState, mapActions, mapGetters } from "vuex";
 export default {
   name: "GameScene",
   data() {
-    return {
-      isPlayingVoice: false,
-      imageLoaded: false,
-      showInventory: true,
-      showItemModal: false,
-      selectedItem: null,
-      selectedChoice: null,
-      isProcessingChoice: false,
-      message: null,
-      newItems: new Set(),
-      displayedText: '',
-      typewriterTimer: null,
-    };
-  },
+      return {
+        isPlayingVoice: false,
+        imageLoaded: false,
+        showInventory: true,
+        showItemModal: false,
+        selectedItem: null,
+        selectedChoice: null,
+        isProcessingChoice: false,
+        message: null,
+        newItems: new Set(),
+        displayedTextLength: 0,
+        typewriterTimer: null,
+      };
+    },
   computed: {
     ...mapState("game", [
       "currentSceneId",
@@ -213,11 +226,7 @@ export default {
       };
     },
 
-    formattedDescription() {
-      if (!this.currentScene?.text) return "";
-      // 使用displayedText作为当前显示的文本，替换换行符为<br>
-      return this.displayedText.replace(/\n/g, "<br>");
-    },
+    
 
     progressPercent() {
       const visited = this.visitedScenes.length;
@@ -240,7 +249,7 @@ export default {
       "saveGame",
     ]),
     ...mapActions("settings", ["updateSetting"]),
-    ...mapActions("audio", ["updateVolume", "playVoice", "stopAllVoices"]),
+    ...mapActions("audio", ["updateVolume", "playVoice", "stopAllVoices", "playSceneAudio"]),
 
     checkAudioSystemStatus() {
       console.log("🔍 检查音频系统状态...");
@@ -343,13 +352,13 @@ export default {
       }
 
       if (!this.currentScene?.text) {
-        this.displayedText = "";
+        this.displayedTextLength = 0;
         return;
       }
 
       const fullText = this.currentScene.text;
       let index = 0;
-      this.displayedText = "";
+      this.displayedTextLength = 0;
 
       // 根据textSpeed设置计算打字速度（单位：毫秒/字符）
       // textSpeed范围是1-5，速度1最慢，速度5最快
@@ -366,7 +375,7 @@ export default {
       // 开始打字机效果
       this.typewriterTimer = setInterval(() => {
         if (index < fullText.length) {
-          this.displayedText += fullText.charAt(index);
+          this.displayedTextLength++;
           index++;
         } else {
           // 文本显示完成，清除定时器
@@ -489,6 +498,8 @@ export default {
 
     backToMenu() {
       console.log("🏠 返回首页...");
+      // 停止所有音频
+      this.$store.dispatch("audio/cleanup");
       // 先更新Vuex状态
       this.$store.dispatch("game/backToMenu");
       // 然后跳转到主页
@@ -531,8 +542,9 @@ export default {
         // 场景切换时停止当前播放的语音
         this.stopAllVoices();
         this.isPlayingVoice = false;
-        // 场景切换时自动滚动到顶部
+        // 场景切换时播放当前场景的环境音
         this.$nextTick(() => {
+          this.playSceneAudio(this.currentScene);
           this.resetScrollPosition();
           // 使用打字机效果显示新场景的文本
           this.typewriterText();
@@ -547,6 +559,8 @@ export default {
     this.checkAudioSystemStatus();
     // 使用打字机效果显示初始场景的文本
     this.typewriterText();
+    // 进入游戏时播放初始场景的环境音
+    this.playSceneAudio(this.currentScene);
     // 进入游戏时自动播放语音
     this.playVoiceAutomatically();
   },
@@ -707,6 +721,26 @@ export default {
   scrollbar-width: thin;
   scrollbar-color: rgba(76, 201, 240, 0.5) rgba(0, 0, 0, 0.3);
   word-wrap: break-word;
+}
+
+/* 打字机文本容器 */
+.typewriter-text {
+  display: inline-block;
+  text-align: center;
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 1.3rem;
+}
+
+/* 打字机字符样式 */
+.typewriter-char {
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+/* 可见字符样式 */
+.typewriter-char.visible {
+  opacity: 1;
 }
 
 /* 语音文本（旁白）样式 */
