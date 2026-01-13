@@ -183,6 +183,29 @@ const actions = {
       console.error('加载游戏数据失败:', error)
       throw error
     }
+  },
+  
+  // 管理员功能：直接跳转到指定场景
+  adminJumpToScene({ commit, dispatch }, sceneId) {
+    try {
+      const scene = storyData[sceneId]
+      if (!scene) {
+        throw new Error(`场景 ${sceneId} 不存在`)
+      }
+      
+      // 设置场景数据并跳转
+      commit('SET_CURRENT_SCENE', sceneId)
+      commit('SET_INVENTORY', ['咖啡馆地图']) // 重置物品栏
+      commit('SET_VISITED_SCENES', ['start', sceneId]) // 添加访问记录
+      commit('SET_CURRENT_SCREEN', 'game')
+      
+      dispatch('loadScene', sceneId)
+      
+      return { success: true, message: `成功跳转到场景 ${sceneId}` }
+    } catch (error) {
+      console.error('管理员跳转失败:', error)
+      return { success: false, message: error.message }
+    }
   }
 }
 

@@ -26,6 +26,11 @@
         </button> -->
         <button @click="showCredits = true" class="secondary-btn">制作人员</button>
         <button @click="$router.push('/settings')" class="secondary-btn">设置</button>
+        <!-- 管理员入口 -->
+        <button @click="showAdminModal = true" class="secondary-btn" style="opacity: 0.7;">
+          <span class="btn-icon">🔧</span>
+          管理员入口
+        </button>
       </div>
     </div>
 
@@ -60,6 +65,29 @@
         <button @click="showCredits = false" class="close-btn">关闭</button>
       </div>
     </div>
+
+    <!-- 管理员入口 -->
+    <div v-if="showAdminModal" class="modal-overlay" @click="showAdminModal = false">
+      <div class="modal-content" @click.stop>
+        <h3>管理员入口</h3>
+        <div class="admin-content">
+          <p>请输入场景ID (例如: A1, A10, A22):</p>
+          <input 
+            v-model="adminSceneId" 
+            type="text" 
+            class="admin-input"
+            placeholder="输入场景ID"
+            maxlength="10"
+            @keyup.enter="handleAdminJump"
+          />
+          <div class="error-message" v-if="adminError">{{ adminError }}</div>
+        </div>
+        <div class="admin-buttons">
+          <button @click="handleAdminJump" class="confirm-btn">跳转</button>
+          <button @click="showAdminModal = false; clearAdminForm()" class="cancel-btn">取消</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -72,6 +100,9 @@ export default {
     return {
       showLoadModal: false,
       showCredits: false,
+      showAdminModal: false,
+      adminSceneId: '',
+      adminError: '',
       saveSlots: [
         { id: 1, data: null },
         { id: 2, data: null },
@@ -83,7 +114,7 @@ export default {
     ...mapGetters('game', ['hasGameSave'])
   },
   methods: {
-    ...mapActions('game', ['startNewGame', 'continueGame', 'loadGameFromSave']),
+    ...mapActions('game', ['startNewGame', 'continueGame', 'loadGameFromSave', 'adminJumpToScene']),
     
     async handleStartNewGame() {
       await this.startNewGame()
@@ -115,6 +146,41 @@ export default {
         hour: '2-digit',
         minute: '2-digit'
       })
+    },
+    
+    // 管理员跳转处理
+    async handleAdminJump() {
+      this.adminError = ''
+      const sceneId = this.adminSceneId.trim().toUpperCase()
+      
+      // 验证输入
+      if (!sceneId) {
+        this.adminError = '请输入场景ID'
+        return
+      }
+      
+      if (!/^[A-Za-z0-9]+$/.test(sceneId)) {
+        this.adminError = '场景ID只能包含字母和数字'
+        return
+      }
+      
+      // 调用Vuex action进行跳转
+      const result = await this.adminJumpToScene(sceneId)
+      
+      if (result.success) {
+        // 跳转到游戏页面
+        this.$router.push('/game')
+        this.showAdminModal = false
+        this.clearAdminForm()
+      } else {
+        this.adminError = result.message
+      }
+    },
+    
+    // 清空管理员表单
+    clearAdminForm() {
+      this.adminSceneId = ''
+      this.adminError = ''
     }
   },
   
@@ -421,6 +487,91 @@ body {
   transform: translateY(-2px);
 }
 
+/* 管理员弹窗样式 */
+.admin-content {
+  margin-bottom: 25px;
+}
+
+.admin-content p {
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+  color: #e6e6e6;
+}
+
+.admin-input {
+  width: 100%;
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(76, 201, 240, 0.3);
+  border-radius: 8px;
+  color: white;
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.admin-input:focus {
+  border-color: #4cc9f0;
+  box-shadow: 0 0 15px rgba(76, 201, 240, 0.3);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.admin-input::placeholder {
+  color: rgba(230, 230, 230, 0.5);
+}
+
+.error-message {
+  color: #ff6b6b;
+  font-size: 0.9rem;
+  margin-top: -10px;
+  margin-bottom: 15px;
+}
+
+.admin-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.confirm-btn, .cancel-btn {
+  flex: 1;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 120px;
+}
+
+.confirm-btn {
+  background: linear-gradient(45deg, #4cc9f0, #2a8bb8);
+  color: white;
+  box-shadow: 0 4px 15px rgba(76, 201, 240, 0.3);
+}
+
+.confirm-btn:hover {
+  background: linear-gradient(45deg, #2a8bb8, #4cc9f0);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 201, 240, 0.4);
+}
+
+.cancel-btn {
+  background: rgba(0, 0, 0, 0.3);
+  color: #e6e6e6;
+  border: 1px solid rgba(76, 201, 240, 0.3);
+  backdrop-filter: blur(5px);
+}
+
+.cancel-btn:hover {
+  background: rgba(76, 201, 240, 0.2);
+  border-color: #4cc9f0;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 201, 240, 0.3);
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .start-container {
@@ -448,6 +599,14 @@ body {
   .modal-content {
     padding: 20px;
     margin: 20px;
+  }
+  
+  .admin-buttons {
+    flex-direction: column;
+  }
+  
+  .confirm-btn, .cancel-btn {
+    width: 100%;
   }
 }
 </style>
