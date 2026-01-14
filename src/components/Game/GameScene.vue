@@ -1,5 +1,5 @@
 <template>
-  <div class="game-scene">
+  <div class="game-scene" @click="onUserInteraction">
     <!-- 场景图片 -->
     <div v-if="currentScene" class="scene-image-container">
       <img
@@ -11,20 +11,16 @@
       />
 
       <div class="image-overlay">
-        <!-- 场景标题和进度 -->
-        <!-- <div class="scene-title">
-          <h2>{{ currentScene.title }}</h2>
-          <div class="progress-bar">
-            <div
-              class="progress-fill"
-              :style="{ width: progressPercent + '%' }"
-            ></div>
+        <!-- 页头标题区域 -->
+        <div class="header-title">
+          <div class="cafe-logo">
+            <span class="logo-icon">☕</span>
+            <h1 class="cafe-name">拾光咖啡馆</h1>
+            <span class="logo-icon">☕</span>
           </div>
-          <div class="progress-text">
-            {{ visitedScenes.length }} / {{ totalScenes }} 场景已探索
-          </div>
-        </div> -->
-
+        
+        </div>
+        
         <!-- 主要内容区域 -->
         <div class="content-area">
           <!-- 场景描述 -->
@@ -47,27 +43,7 @@
             </div>
           </div>
 
-          <!-- 语音文本（旁白）显示区域 -->
-          <div
-            v-if="currentScene.voiceText && settings.voiceEnabled"
-            class="voice-text"
-            :class="{ 'voice-playing': isPlayingVoice }"
-          >
-            <div class="voice-text-content">
-              <span class="voice-label">💬</span>
-              <span class="voice-text-value">{{ currentScene.voiceText }}</span>
-              <button 
-                v-if="settings.voiceEnabled" 
-                @click="toggleVoice" 
-                class="voice-control-btn"
-                :class="{ 'voice-playing-btn': isPlayingVoice }"
-                :title="isPlayingVoice ? '停止朗读' : '播放语音'"
-              >
-                <span v-if="!isPlayingVoice">🔊</span>
-                <span v-else>🔇</span>
-              </button>
-            </div>
-          </div>
+
 
           <!-- 选择按钮 -->
           <div class="choices">
@@ -97,37 +73,12 @@
       <div class="loading-spinner">加载游戏场景中...</div>
     </div>
 
-    <!-- 物品栏 -->
-    <!-- <div v-if="showInventory" class="inventory-section">
-      <div class="inventory-title">🎒 物品栏 ({{ inventory.length }})</div>
-      <div class="inventory-items">
-        <div 
-          v-for="item in inventory" 
-          :key="item"
-          @click="showItemDetails(item)"
-          class="inventory-item"
-          :class="{'item-new': newItems.has(item)}"
-        >
-          <span class="item-icon">{{ getItemIcon(item) }}</span>
-          <span class="item-name">{{ item }}</span>
-        </div>
-      </div>
-    </div> -->
-
     <!-- 游戏控制面板 -->
     <div class="game-controls">
-      <!-- <button @click="toggleInventory" class="control-btn" :class="{'active': showInventory}">
-        <span>🎒</span>
-        物品栏 ({{ inventory.length }})
-      </button> -->
       <button @click="$router.push('/settings')" class="control-btn">
         <span>⚙️</span>
         设置
       </button>
-      <!-- <button @click="showMessage('开发中...', 'info')" class="control-btn">
-        <span>📖</span>
-        查看探索历史
-      </button> -->
       <button @click="backToMenu" class="control-btn back-home-btn">
         <span>🏠</span>
         返回首页
@@ -141,6 +92,44 @@
       <button @click="showSceneHistory" class="history-btn">
         📖 查看探索历史
       </button>
+    </div>
+    
+    <!-- 侧边旁白面板 -->
+    <div v-if="currentScene.voiceText && settings.voiceEnabled" class="voice-panel-container">
+      <!-- 切换按钮 -->
+      <button 
+        @click="toggleVoicePanel" 
+        class="voice-toggle-btn"
+        :class="{ 'open': isVoicePanelOpen }"
+        :title="isVoicePanelOpen ? '收起旁白' : '显示旁白'"
+      >
+        💬
+      </button>
+      
+      <!-- 旁白内容面板 -->
+      <div 
+        class="voice-content-panel"
+        :class="{ 'open': isVoicePanelOpen }"
+      >
+        <div class="voice-panel-header">
+          <h3>旁白</h3>
+          <button @click="toggleVoicePanel" class="voice-panel-close">×</button>
+        </div>
+        <div class="voice-panel-body">
+          <div class="voice-text-content">
+            <span class="voice-text-value">{{ currentScene.voiceText }}</span>
+            <button 
+              @click="toggleVoice" 
+              class="voice-control-btn"
+              :class="{ 'voice-playing-btn': isPlayingVoice }"
+              :title="isPlayingVoice ? '停止朗读' : '播放语音'"
+            >
+              <span v-if="!isPlayingVoice">🔊</span>
+              <span v-else>🔇</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- 物品详情模态框 -->
@@ -192,6 +181,8 @@ export default {
         newItems: new Set(),
         displayedTextLength: 0,
         typewriterTimer: null,
+        isVoicePanelOpen: false, // 控制旁白面板显示/隐藏
+        audioUnlocked: false, // 跟踪音频是否已解锁（针对移动端）
       };
     },
   computed: {
@@ -226,8 +217,6 @@ export default {
       };
     },
 
-    
-
     progressPercent() {
       const visited = this.visitedScenes.length;
       const total = this.totalScenes;
@@ -236,7 +225,6 @@ export default {
 
     totalScenes() {
       // 动态计算storyData中的总场景数
-      // 包括start、所有数字场景和ending场景
       const scenes = this.$store.getters["game/allScenes"];
       return scenes ? Object.keys(scenes).length : 44;
     },
@@ -361,7 +349,6 @@ export default {
       this.displayedTextLength = 0;
 
       // 根据textSpeed设置计算打字速度（单位：毫秒/字符）
-      // textSpeed范围是1-5，速度1最慢，速度5最快
       const speedMap = {
         1: 200, // 最慢
         2: 100,
@@ -386,7 +373,6 @@ export default {
     },
 
     async revealText() {
-      // 使用打字机效果代替原来的直接显示
       this.typewriterText();
     },
 
@@ -396,7 +382,6 @@ export default {
         this.isPlayingVoice = false;
       } else {
         if (this.settings.voiceEnabled && this.currentScene?.voiceText) {
-          // 根据场景ID或文本特征选择对应的语音文件
           const voiceKey = this.getVoiceKeyForScene();
           console.log('🎤 开始播放语音:', voiceKey);
           this.playVoice({ key: voiceKey });
@@ -406,35 +391,21 @@ export default {
     },
 
     getVoiceKeyForScene() {
-      // 优先使用场景数据中指定的voice字段
       if (this.currentScene && this.currentScene.voice) {
-        console.log('✅ 使用场景数据中指定的语音文件:', this.currentScene.voice);
         return this.currentScene.voice;
       }
       
-      // 根据场景ID或文本内容选择对应的语音文件
       const sceneId = this.currentSceneId;
-      console.log('🔍 获取语音文件，场景ID:', sceneId);
       
-      // 如果是开始场景，使用voice_start
       if (sceneId === 'start') {
-        console.log('✅ 使用开始场景语音文件');
         return 'voice_start';
       }
       
-      // 如果是数字场景，可以根据数字范围映射不同语音文件
       if (sceneId && !isNaN(parseInt(sceneId))) {
-        console.log('✅ 使用数字场景语音文件');
         return 'voice_start';
       }
       
-      // 默认使用voice_start
-      console.log('✅ 使用默认语音文件');
       return 'voice_start';
-    },
-
-    toggleInventory() {
-      this.showInventory = !this.showInventory;
     },
 
     showItemDetails(item) {
@@ -446,7 +417,6 @@ export default {
     },
 
     getItemData(itemName) {
-      // 简单的物品数据映射
       const items = {
         咖啡豆: {
           name: "咖啡豆",
@@ -498,11 +468,8 @@ export default {
 
     backToMenu() {
       console.log("🏠 返回首页...");
-      // 停止所有音频
       this.$store.dispatch("audio/cleanup");
-      // 先更新Vuex状态
       this.$store.dispatch("game/backToMenu");
-      // 然后跳转到主页
       this.$router.push("/");
     },
 
@@ -527,11 +494,24 @@ export default {
     // 自动播放语音
     playVoiceAutomatically() {
       if (this.settings.autoPlay && this.settings.voiceEnabled && this.currentScene?.voiceText) {
-        // 根据场景ID或文本特征选择对应的语音文件
         const voiceKey = this.getVoiceKeyForScene();
         console.log('🎤 自动播放语音:', voiceKey);
         this.playVoice({ key: voiceKey });
         this.isPlayingVoice = true;
+      }
+    },
+    
+    // 切换旁白面板显示/隐藏
+    toggleVoicePanel() {
+      this.isVoicePanelOpen = !this.isVoicePanelOpen;
+    },
+    
+    // 用户交互处理（针对移动端音频自动播放限制）
+    onUserInteraction() {
+      if (!this.audioUnlocked) {
+        console.log('🔓 用户首次交互，尝试解锁音频上下文...');
+        this.$store.dispatch('audio/unlockAudioContext');
+        this.audioUnlocked = true;
       }
     },
   },
@@ -546,9 +526,7 @@ export default {
         this.$nextTick(() => {
           this.playSceneAudio(this.currentScene);
           this.resetScrollPosition();
-          // 使用打字机效果显示新场景的文本
           this.typewriterText();
-          // 自动播放新场景的语音（如果有）
           this.playVoiceAutomatically();
         });
       }
@@ -557,11 +535,8 @@ export default {
 
   mounted() {
     this.checkAudioSystemStatus();
-    // 使用打字机效果显示初始场景的文本
     this.typewriterText();
-    // 进入游戏时播放初始场景的环境音
     this.playSceneAudio(this.currentScene);
-    // 进入游戏时自动播放语音
     this.playVoiceAutomatically();
   },
 
@@ -574,13 +549,34 @@ export default {
 </script>
 
 <style scoped>
+/* 全局样式变量 */
+:root {
+  --primary-color: #4cc9f0;
+  --secondary-color: #2a8bb8;
+  --accent-color: #f72585;
+  --bg-dark: rgba(17, 24, 39, 0.95);
+  --bg-light: rgba(30, 41, 59, 0.9);
+  --text-primary: #f9fafb;
+  --text-secondary: #e5e7eb;
+  --border-color: rgba(76, 201, 240, 0.3);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 20px rgba(76, 201, 240, 0.4);
+  /* 咖啡主题颜色 */
+  --coffee-dark: #4a3728;
+  --coffee-medium: #8b5a2b;
+  --coffee-light: #d2b48c;
+  --coffee-accent: #f4a460;
+}
+
 .game-scene {
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   position: relative;
-  overflow: hidden;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
 }
 
 /* 场景图片 */
@@ -596,6 +592,7 @@ export default {
   height: 100%;
   object-fit: cover;
   transition: transform 0.3s ease;
+  filter: brightness(0.7);
 }
 
 .scene-image:hover {
@@ -610,16 +607,76 @@ export default {
   bottom: 0;
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.1) 0%,
-    rgba(0, 0, 0, 0.3) 50%,
-    rgba(0, 0, 0, 0.8) 100%
+    rgba(0, 0, 0, 0.2) 0%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.9) 100%
   );
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
   padding: 20px;
-  color: white;
+  color: var(--text-primary);
+}
+
+/* 页头标题样式 */
+.header-title {
+  text-align: center;
+  margin-bottom: 20px;
+  animation: fadeInDown 0.8s ease-out;
+}
+
+.cafe-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 8px;
+}
+
+.cafe-name {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: var(--coffee-light);
+  text-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.8),
+    0 0 20px rgba(210, 180, 140, 0.5);
+  font-family: 'Georgia', serif;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.cafe-slogan {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.logo-icon {
+  font-size: 2.8rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes fadeInDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 /* 主要内容区域 */
@@ -627,279 +684,364 @@ export default {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  /* justify-content: center; */
+  padding-top: 20px;
+  align-items: center;
   width: 100%;
-  max-width: 800px;
+  max-width: 900px;
   margin: 0 auto;
-  height: calc(100vh - 200px);
-  max-height: calc(100vh - 200px);
+  min-height: 0;
+  gap: 25px;
 }
 
-/* PC端布局 */
-.desktop-layout {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 30px;
-  justify-content: center;
-}
-
-/* 移动端布局 */
-.mobile-layout {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-}
-
-/* 场景标题 */
-.scene-title {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-/* 场景标题和进度 */
-.scene-title {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.scene-title h2 {
-  font-size: 2.5rem;
-  color: #4cc9f0;
-  text-shadow: 0 0 20px rgba(76, 201, 240, 0.5);
-  margin-bottom: 20px;
-  animation: glow 2s ease-in-out infinite alternate;
-}
-
-@keyframes glow {
-  from {
-    text-shadow: 0 0 20px rgba(76, 201, 240, 0.5);
-  }
-  to {
-    text-shadow: 0 0 30px rgba(76, 201, 240, 0.8),
-      0 0 40px rgba(76, 201, 240, 0.3);
-  }
-}
-
-.progress-bar {
-  width: 300px;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  overflow: hidden;
-  margin: 0 auto 10px;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #4cc9f0, #2a8bb8);
-  transition: width 0.5s ease;
-  border-radius: 4px;
-}
-
-.progress-text {
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-/* PC端场景描述 */
+/* 场景描述 - 增强版 */
 .scene-description {
-  max-width: 800px;
+  max-width: 850px;
   text-align: center;
-  font-size: 1.3rem;
-  line-height: 1.8;
-  margin-bottom: 20px;
-  background: rgba(0, 0, 0, 0.3);
-  padding: 20px;
-  border-radius: 10px;
-  border: 1px solid rgba(76, 201, 240, 0.3);
-  backdrop-filter: blur(10px);
+  font-size: 1.35rem;
+  line-height: 2.0;
+  background: var(--bg-dark);
+  padding: 30px 40px;
+  border-radius: 15px;
+  border: 2px solid var(--border-color);
+  backdrop-filter: blur(15px);
   max-height: 40vh;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(76, 201, 240, 0.5) rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
   word-wrap: break-word;
+  position: relative;
+  transition: all 0.3s ease;
 }
+
+
 
 /* 打字机文本容器 */
 .typewriter-text {
   display: inline-block;
   text-align: center;
   white-space: pre-wrap;
-  line-height: 1.8;
-  font-size: 1.3rem;
+  line-height: 2.0;
+  font-size: 1.35rem;
+  color: var(--text-primary);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 /* 打字机字符样式 */
 .typewriter-char {
   opacity: 0;
   transition: opacity 0.1s ease;
+  color: var(--text-primary);
 }
 
 /* 可见字符样式 */
 .typewriter-char.visible {
   opacity: 1;
+  animation: textGlow 0.5s ease;
+}
+
+@keyframes textGlow {
+  0% {
+    text-shadow: 0 0 5px var(--primary-color);
+  }
+  100% {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
 }
 
 /* 语音文本（旁白）样式 */
 .voice-text {
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(76, 201, 240, 0.3);
-  border-radius: 10px;
-  padding: 15px 20px;
-  margin-bottom: 20px;
+  background: var(--bg-light);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px 25px;
+  margin-bottom: 10px;
   max-width: 800px;
   text-align: center;
   backdrop-filter: blur(10px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  animation: fadeIn 0.5s ease-in;
+  box-shadow: var(--shadow-md);
+  animation: fadeInUp 0.6s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.voice-text::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
 }
 
 .voice-text.voice-playing {
-  border-color: #4cc9f0;
-  box-shadow: 0 0 20px rgba(76, 201, 240, 0.3);
-  animation: pulse 1.5s ease-in-out infinite;
+  border-color: var(--primary-color);
+  box-shadow: var(--shadow-md), 0 0 20px rgba(76, 201, 240, 0.3);
+  animation: pulseVoice 2s ease-in-out infinite;
 }
 
 .voice-text-content {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 15px;
 }
 
 .voice-label {
-  font-size: 1.2rem;
-  color: #4cc9f0;
+  font-size: 1.5rem;
+  color: var(--primary-color);
+  animation: float 3s ease-in-out infinite;
 }
 
 .voice-text-value {
-  font-size: 1.1rem;
-  color: #e6e6e6;
-  line-height: 1.6;
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
   font-style: italic;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   flex: 1;
   text-align: left;
 }
 
 .voice-control-btn {
-  background: rgba(76, 201, 240, 0.1);
-  border: 1px solid rgba(76, 201, 240, 0.3);
-  border-radius: 5px;
-  color: #4cc9f0;
-  width: 36px;
-  height: 36px;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border: none;
+  border-radius: 50%;
+  color: white;
+  width: 45px;
+  height: 45px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
   flex-shrink: 0;
+  box-shadow: var(--shadow-md);
+  font-size: 1.2rem;
 }
 
 .voice-control-btn:hover {
-  background: rgba(76, 201, 240, 0.2);
-  border-color: #4cc9f0;
-  transform: scale(1.05);
+  transform: scale(1.1) rotate(15deg);
+  box-shadow: var(--shadow-lg), 0 0 15px rgba(76, 201, 240, 0.5);
 }
 
 .voice-control-btn.voice-playing-btn {
-  background: rgba(76, 201, 240, 0.2);
-  border-color: #4cc9f0;
   animation: pulse 1.5s ease-in-out infinite;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 10px rgba(76, 201, 240, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 25px rgba(76, 201, 240, 0.4);
-  }
-  100% {
-    box-shadow: 0 0 10px rgba(76, 201, 240, 0.2);
-  }
-}
-
-/* 选择按钮 */
-.choices {
+/* 侧边旁白面板样式 */
+.voice-panel-container {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 1000;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  max-width: 600px;
-  max-height: 35vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-bottom: 20px;
   align-items: center;
-  margin: 0 auto;
+}
+
+/* 旁白切换按钮 */
+.voice-toggle-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50% 0 0 50%;
+  background: var(--primary-color);
+  border: 2px solid var(--border-color);
+  color: white;
+  font-size: 1.8rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-md), var(--shadow-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
-.choice-btn {
-  width: 100%;
-  max-width: 500px;
+.voice-toggle-btn:hover {
+  background: var(--secondary-color);
+  transform: translateX(-5px);
+  box-shadow: var(--shadow-lg), 0 0 20px rgba(76, 201, 240, 0.6);
 }
 
-.choice-btn {
-  background: rgba(0, 0, 0, 0.6);
-  border: 2px solid rgba(76, 201, 240, 0.5);
+.voice-toggle-btn.open {
+  background: var(--accent-color);
+  border-radius: 50%;
+  transform: translateX(-280px);
+}
+
+/* 旁白内容面板 */
+.voice-content-panel {
+  position: fixed;
+  top: 50%;
+  right: -300px;
+  transform: translateY(-50%);
+  width: 300px;
+  max-height: 80vh;
+  background: var(--bg-dark);
+  border: 2px solid var(--border-color);
+  border-radius: 15px 0 0 15px;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+  transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.voice-content-panel.open {
+  right: 0;
+}
+
+/* 旁白面板头部 */
+.voice-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  border-bottom: 2px solid var(--border-color);
+}
+
+.voice-panel-header h3 {
+  margin: 0;
   color: white;
-  padding: 15px 25px;
-  font-size: 1.1rem;
-  border-radius: 8px;
+  font-size: 1.3rem;
+  font-weight: bold;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* 旁白面板关闭按钮 */
+.voice-panel-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  font-size: 1.2rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-  backdrop-filter: blur(5px);
-  min-height: 60px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  text-align: left;
+  justify-content: center;
+}
+
+.voice-panel-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+/* 旁白面板内容 */
+.voice-panel-body {
+  padding: 20px;
+  max-height: calc(80vh - 70px);
+  overflow-y: auto;
+}
+
+/* 旁白文本内容 */
+.voice-text-content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+  text-align: center;
+}
+
+.voice-text-value {
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  line-height: 1.8;
+  text-align: justify;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  word-wrap: break-word;
+}
+
+/* 选择按钮容器 */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+  max-width: 650px;
+  max-height: 35vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 15px;
+  border: 1px solid rgba(76, 201, 240, 0.2);
+  backdrop-filter: blur(10px);
+  align-items: center;
+  margin: 0 auto;
+}
+
+/* 选择按钮 - 增强版 */
+.choice-btn {
+  width: 100%;
+  max-width: 550px;
+  background: linear-gradient(135deg, var(--bg-dark), var(--bg-light));
+  border: 3px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 20px 30px;
+  font-size: 1.15rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   word-wrap: break-word;
   white-space: normal;
-  line-height: 1.4;
+  line-height: 1.6;
+  box-shadow: var(--shadow-sm);
+}
+
+.choice-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(76, 201, 240, 0.2), transparent);
+  transition: all 0.6s ease;
 }
 
 .choice-btn:hover {
-  background: rgba(76, 201, 240, 0.2);
-  border-color: #4cc9f0;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 25px rgba(76, 201, 240, 0.3);
+  background: linear-gradient(135deg, var(--bg-light), var(--bg-dark));
+  border-color: var(--primary-color);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md), var(--shadow-glow);
+  font-size: 1.2rem;
+}
+
+.choice-btn:hover::before {
+  left: 100%;
 }
 
 .choice-btn.selected {
-  background: rgba(76, 201, 240, 0.3);
-  border-color: #4cc9f0;
-  transform: scale(1.02);
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border-color: var(--primary-color);
+  transform: scale(1.05);
+  box-shadow: var(--shadow-lg), 0 0 25px rgba(76, 201, 240, 0.5);
 }
 
 .choice-btn.processing {
-  opacity: 0.7;
+  opacity: 0.8;
   cursor: wait;
+  animation: buttonPulse 1.5s ease-in-out infinite;
 }
 
 .choice-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: not-allowed;
   transform: none;
+  filter: grayscale(70%);
 }
 
 .choice-text {
@@ -907,113 +1049,74 @@ export default {
   width: 100%;
   word-wrap: break-word;
   white-space: normal;
-  line-height: 1.4;
+  line-height: 1.6;
+  z-index: 1;
+  position: relative;
 }
 
 .choice-effect {
   position: absolute;
-  top: 50%;
-  right: 15px;
+  top: -10px;
+  right: -10px;
   transform: translateY(-50%);
-  font-size: 0.8rem;
-  color: #4cc9f0;
-  opacity: 0.7;
+  font-size: 0.9rem;
+  color: var(--accent-color);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 5px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--accent-color);
   z-index: 2;
   pointer-events: none;
   flex-shrink: 0;
+  animation: float 2s ease-in-out infinite;
+  font-weight: bold;
 }
 
-/* 物品栏 */
-.inventory-section {
-  background: rgba(0, 0, 0, 0.8);
-  padding: 15px 20px;
-  border-top: 2px solid rgba(76, 201, 240, 0.3);
-}
-
-.inventory-title {
-  color: #4cc9f0;
-  font-size: 1.2rem;
-  margin-bottom: 10px;
-}
-
-.inventory-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.inventory-item {
-  background: rgba(76, 201, 240, 0.1);
-  border: 1px solid rgba(76, 201, 240, 0.3);
-  border-radius: 6px;
-  padding: 8px 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: relative;
-}
-
-.inventory-item:hover {
-  background: rgba(76, 201, 240, 0.2);
-  border-color: #4cc9f0;
-}
-
-.inventory-item.item-new::after {
-  content: "新";
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  background: #f5576c;
-  color: white;
-  font-size: 0.7rem;
-  padding: 2px 5px;
-  border-radius: 3px;
-}
-
-.item-icon {
-  font-size: 1.2rem;
-}
-
-.item-name {
-  color: #e6e6e6;
-  font-size: 0.9rem;
-}
-
-/* 游戏控制 */
+/* 游戏控制 - 增强版 */
 .game-controls {
   display: flex;
-  gap: 10px;
-  padding: 15px 20px;
-  background: rgba(0, 0, 0, 0.9);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 15px;
+  padding: 20px 30px;
+  background: var(--bg-dark);
+  border-top: 2px solid var(--border-color);
   flex-wrap: wrap;
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.8);
+  justify-content: center;
 }
 
 .control-btn {
-  background: rgba(76, 201, 240, 0.1);
-  border: 1px solid rgba(76, 201, 240, 0.3);
-  color: #4cc9f0;
-  padding: 10px 15px;
-  border-radius: 6px;
+  background: linear-gradient(135deg, var(--bg-light), var(--bg-dark));
+  border: 2px solid var(--border-color);
+  color: var(--primary-color);
+  padding: 12px 25px;
+  border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
+  gap: 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
 }
 
 .control-btn:hover {
-  background: rgba(76, 201, 240, 0.2);
-  border-color: #4cc9f0;
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border-color: var(--primary-color);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md), var(--shadow-glow);
 }
 
 .control-btn.active {
-  background: rgba(76, 201, 240, 0.3);
-  border-color: #4cc9f0;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border-color: var(--primary-color);
+  color: white;
 }
 
 /* 结束场景特殊处理 */
@@ -1022,35 +1125,46 @@ export default {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.9);
-  padding: 30px;
-  border-radius: 15px;
-  border: 2px solid #4cc9f0;
+  background: var(--bg-dark);
+  padding: 40px;
+  border-radius: 20px;
+  border: 3px solid var(--primary-color);
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 20px;
   z-index: 1000;
-  box-shadow: 0 0 30px rgba(76, 201, 240, 0.3);
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(76, 201, 240, 0.6);
+  backdrop-filter: blur(20px);
+  min-width: 300px;
+  max-width: 500px;
+  width: 90%;
 }
 
 .restart-btn,
 .back-btn,
 .history-btn {
-  background: linear-gradient(45deg, #4cc9f0, #2a8bb8);
+  background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
   border: none;
   color: white;
-  padding: 12px 20px;
-  border-radius: 8px;
+  padding: 15px 25px;
+  border-radius: 10px;
   cursor: pointer;
-  font-size: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
   transition: all 0.3s ease;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .restart-btn:hover,
 .back-btn:hover,
 .history-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(76, 201, 240, 0.4);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: var(--shadow-lg), 0 0 20px rgba(76, 201, 240, 0.5);
+  border-radius: 15px;
 }
 
 /* 模态框 */
@@ -1060,31 +1174,33 @@ export default {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 2000;
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(10px);
 }
 
 .modal-content {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  padding: 30px;
-  border-radius: 15px;
-  border: 1px solid rgba(76, 201, 240, 0.3);
-  max-width: 500px;
-  width: 90%;
-  max-height: 80vh;
+  background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-light) 100%);
+  padding: 40px;
+  border-radius: 20px;
+  border: 2px solid var(--border-color);
+  max-width: 550px;
+  width: 95%;
+  max-height: 85vh;
   overflow-y: auto;
-  box-shadow: 0 0 30px rgba(76, 201, 240, 0.2);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+  animation: modalSlideIn 0.5s ease;
 }
 
 .modal-content h3 {
-  color: #4cc9f0;
+  color: var(--primary-color);
   text-align: center;
-  margin-bottom: 20px;
-  font-size: 1.5rem;
+  margin-bottom: 25px;
+  font-size: 1.8rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .item-details {
@@ -1092,17 +1208,19 @@ export default {
 }
 
 .item-icon-large {
-  font-size: 4rem;
-  margin-bottom: 15px;
+  font-size: 5rem;
+  margin-bottom: 20px;
+  animation: float 3s ease-in-out infinite;
 }
 
 .item-effects {
-  margin-top: 15px;
+  margin-top: 20px;
 }
 
 .item-effects h4 {
-  color: #4cc9f0;
-  margin-bottom: 10px;
+  color: var(--primary-color);
+  margin-bottom: 15px;
+  font-size: 1.3rem;
 }
 
 .item-effects ul {
@@ -1111,65 +1229,71 @@ export default {
 }
 
 .item-effects li {
-  color: #e6e6e6;
-  margin-bottom: 5px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+  position: relative;
+  padding-left: 25px;
+}
+
+.item-effects li::before {
+  content: "✨";
+  position: absolute;
+  left: 0;
+  top: 2px;
 }
 
 .close-btn {
-  background: rgba(76, 201, 240, 0.2);
-  border: 1px solid rgba(76, 201, 240, 0.5);
-  color: #4cc9f0;
-  padding: 10px 20px;
-  border-radius: 6px;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border: none;
+  color: white;
+  padding: 12px 25px;
+  border-radius: 8px;
   cursor: pointer;
-  margin-top: 20px;
+  margin-top: 25px;
   width: 100%;
   transition: all 0.3s ease;
+  font-size: 1.05rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
 }
 
 .close-btn:hover {
-  background: rgba(76, 201, 240, 0.3);
-  border-color: #4cc9f0;
+  background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md), var(--shadow-glow);
 }
 
 /* 游戏消息 */
 .game-message {
   position: fixed;
-  top: 20px;
-  right: 20px;
-  padding: 15px 20px;
-  border-radius: 8px;
+  top: 25px;
+  right: 25px;
+  padding: 20px 25px;
+  border-radius: 12px;
   color: white;
   font-weight: bold;
   z-index: 3000;
-  animation: slideIn 0.3s ease;
-  backdrop-filter: blur(10px);
-}
-
-@keyframes slideIn {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
+  animation: messageSlideIn 0.4s ease;
+  backdrop-filter: blur(15px);
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-lg);
+  max-width: 350px;
 }
 
 .game-message.success {
-  background: rgba(76, 175, 80, 0.9);
-  border: 1px solid rgba(76, 175, 80, 0.5);
+  background: rgba(76, 175, 80, 0.95);
+  border-color: rgba(76, 175, 80, 0.8);
 }
 
 .game-message.error {
-  background: rgba(244, 67, 54, 0.9);
-  border: 1px solid rgba(244, 67, 54, 0.5);
+  background: rgba(244, 67, 54, 0.95);
+  border-color: rgba(244, 67, 54, 0.8);
 }
 
 .game-message.info {
-  background: rgba(33, 150, 243, 0.9);
-  border: 1px solid rgba(33, 150, 243, 0.5);
+  background: rgba(33, 150, 243, 0.95);
+  border-color: rgba(33, 150, 243, 0.8);
 }
 
 /* 加载状态 */
@@ -1179,89 +1303,347 @@ export default {
   justify-content: center;
   height: 100vh;
   background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  color: #4cc9f0;
-  font-size: 1.2rem;
+  color: var(--primary-color);
+  font-size: 1.5rem;
 }
 
 .loading-spinner {
   text-align: center;
-  animation: pulse 1.5s ease-in-out infinite;
+  animation: loadingPulse 1.5s ease-in-out infinite;
+  padding: 30px;
+  border: 3px solid var(--border-color);
+  border-radius: 15px;
+  box-shadow: var(--shadow-lg);
+}
+
+/* 滚动条样式 */
+.scene-description::-webkit-scrollbar,
+.choices::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scene-description::-webkit-scrollbar-track,
+.choices::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+}
+
+.scene-description::-webkit-scrollbar-thumb,
+.choices::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+  border-radius: 10px;
+  border: 2px solid rgba(0, 0, 0, 0.3);
+}
+
+/* 动画效果 */
+@keyframes glow {
+  from {
+    text-shadow: 0 0 20px var(--primary-color);
+  }
+  to {
+    text-shadow: 0 0 30px var(--primary-color),
+      0 0 40px var(--secondary-color);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes pulse {
-  0%,
+  0% {
+    box-shadow: 0 0 10px var(--primary-color);
+  }
+  50% {
+    box-shadow: 0 0 25px var(--primary-color), 0 0 40px var(--secondary-color);
+  }
   100% {
-    opacity: 0.6;
+    box-shadow: 0 0 10px var(--primary-color);
+  }
+}
+
+@keyframes pulseVoice {
+  0% {
+    border-color: var(--border-color);
+    box-shadow: var(--shadow-lg);
+  }
+  50% {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-lg), 0 0 30px rgba(76, 201, 240, 0.5);
+  }
+  100% {
+    border-color: var(--border-color);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+@keyframes buttonPulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes messageSlideIn {
+  from {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes loadingPulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
   }
   50% {
     opacity: 1;
+    transform: scale(1.05);
   }
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
   .scene-image-container {
-    min-height: 30%;
+    min-height: 35%;
   }
+  
   .image-overlay {
     padding: 15px;
+    justify-content: flex-end;
   }
 
-  .scene-title h2 {
-    font-size: 1.8rem;
-  }
-
-  .scene-description {
-    font-size: 1.1rem;
-    padding: 15px;
-    max-height: 35vh;
-  }
-
-  /* 移动端语音文本样式 */
-  .voice-text {
-    padding: 12px 15px;
+  /* 移动端页头优化 */
+  .header-title {
+    margin-top: 15px;
     margin-bottom: 15px;
   }
 
-  .voice-text-value {
+  .cafe-name {
+    font-size: 2rem;
+    letter-spacing: 1px;
+  }
+
+  .cafe-slogan {
     font-size: 1rem;
   }
 
+  .logo-icon {
+    font-size: 2.2rem;
+  }
+
+  .cafe-logo {
+    gap: 10px;
+  }
+
+  .content-area {
+    gap: 20px;
+  }
+
+  /* 移动端文本区域 */
+  .scene-description {
+    font-size: 1.2rem;
+    padding: 25px 20px;
+    max-height: 40vh;
+    line-height: 1.8;
+  }
+
+  .scene-description::before {
+    font-size: 1.5rem;
+    top: -10px;
+  }
+
+  .typewriter-text {
+    font-size: 1.2rem;
+    line-height: 1.8;
+  }
+
+  /* 移动端旁白面板调整 - 保持与PC端一致的侧边位置 */
+  .voice-panel-container {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+  }
+  
+  /* 旁白切换按钮 */
+  .voice-toggle-btn {
+    width: 55px;
+    height: 55px;
+    border-radius: 50% 0 0 50%;
+    background: var(--primary-color);
+    border: 2px solid var(--border-color);
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-md), var(--shadow-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  
+  .voice-toggle-btn:hover {
+    background: var(--secondary-color);
+    transform: translateX(-5px);
+    box-shadow: var(--shadow-lg), 0 0 20px rgba(76, 201, 240, 0.6);
+  }
+  
+  .voice-toggle-btn.open {
+    background: var(--accent-color);
+    border-radius: 50%;
+    transform: translateX(-280px);
+  }
+  
+  /* 旁白内容面板 - 移动端侧边弹出 */
+  .voice-content-panel {
+    position: fixed;
+    top: 50%;
+    right: -300px;
+    transform: translateY(-50%);
+    width: 280px;
+    max-height: 70vh;
+    background: var(--bg-dark);
+    border: 2px solid var(--border-color);
+    border-radius: 15px 0 0 15px;
+    backdrop-filter: blur(20px);
+    box-shadow: var(--shadow-lg), var(--shadow-glow);
+    transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+  }
+  
+  .voice-content-panel.open {
+    right: 0;
+    transform: translateY(-50%);
+  }
+  
+  /* 调整面板头部 */
+  .voice-panel-header {
+    padding: 12px 15px;
+  }
+  
+  .voice-panel-header h3 {
+    font-size: 1.2rem;
+  }
+  
+  .voice-panel-close {
+    width: 28px;
+    height: 28px;
+    font-size: 1.1rem;
+  }
+  
+  /* 调整面板内容 */
+  .voice-panel-body {
+    padding: 15px;
+  }
+  
+  .voice-text-value {
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+  
+  .voice-control-btn {
+    width: 45px;
+    height: 45px;
+    font-size: 1.2rem;
+    margin: 0 auto;
+  }
+  
+  /* 确保关闭按钮在面板内部 */
+  .voice-panel-close {
+    position: relative;
+    z-index: 10;
+  }
+
   .choices {
-    gap: 830;
-    max-height: 25vh;
-    padding-bottom: 15px;
+    gap: 12px;
+    max-height: 30vh;
+    padding: 12px;
+    width: 95%;
   }
 
   .choice-btn {
-    padding: 12px 18px;
-    font-size: 0.95rem;
-    text-align: left;
+    padding: 18px 20px;
+    font-size: 1.05rem;
   }
 
   .game-controls {
-    padding: 8px 12px;
-    gap: 8px;
+    padding: 15px 20px;
+    gap: 10px;
   }
 
   .control-btn {
-    padding: 8px 10px;
-    font-size: 0.85rem;
+    padding: 10px 18px;
+    font-size: 0.95rem;
   }
 
   .final-scene-actions {
-    padding: 15px;
-    gap: 8px;
-    width: 90%;
+    padding: 25px;
+    gap: 15px;
+    width: 95%;
   }
 
   .modal-content {
-    padding: 15px;
-    margin: 15px;
+    padding: 25px;
+    margin: 20px;
   }
 
-  .progress-bar {
-    width: 250px;
+  .game-message {
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    max-width: 90%;
   }
 }
 
@@ -1269,50 +1651,130 @@ export default {
   .image-overlay {
     padding: 10px;
   }
+  
+  /* 小屏手机旁白面板优化 - 保持侧边位置 */
+  .voice-content-panel {
+    width: 260px;
+    max-height: 75vh;
+    right: -270px;
+  }
+  
+  .voice-content-panel.open {
+    right: 0;
+  }
+  
+  .voice-toggle-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 1.4rem;
+  }
+  
+  .voice-toggle-btn.open {
+    transform: translateX(-260px);
+  }
+  
+  /* 调整面板内部样式 */
+  .voice-panel-header {
+    padding: 10px 12px;
+  }
+  
+  .voice-panel-header h3 {
+    font-size: 1.1rem;
+  }
+  
+  .voice-panel-body {
+    padding: 12px;
+  }
+  
+  .voice-text-value {
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
 
-  .scene-title h2 {
-    font-size: 1.5rem;
+  /* 小屏手机页头优化 */
+  .header-title {
+    margin-bottom: 12px;
+  }
+
+  .cafe-name {
+    font-size: 1.6rem;
+    letter-spacing: 0.5px;
+  }
+
+  .cafe-slogan {
+    font-size: 0.9rem;
+  }
+
+  .logo-icon {
+    font-size: 1.8rem;
+  }
+
+  .cafe-logo {
+    gap: 8px;
   }
 
   .scene-description {
-    font-size: 1rem;
-    padding: 12px;
-    max-height: 30vh;
+    font-size: 1.1rem;
+    padding: 20px 15px;
+    max-height: 35vh;
+    line-height: 1.7;
   }
 
-  /* 小屏设备语音文本样式 */
+  .scene-description::before {
+    font-size: 1.2rem;
+    top: -8px;
+    left: 15px;
+  }
+
   .voice-text {
-    padding: 10px 12px;
+    padding: 15px 18px;
     margin-bottom: 12px;
   }
 
   .voice-text-value {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   .choices {
-    gap: 6px;
-    /* max-height: 20vh; */
+    gap: 10px;
+    max-height: 25vh;
+    padding: 10px;
   }
 
   .choice-btn {
-    padding: 10px 15px;
-    font-size: 0.9rem;
-    min-height: 45px;
-    text-align: left;
+    padding: 15px 18px;
+    font-size: 1rem;
   }
 
-  .progress-bar {
-    width: 200px;
+  .choice-btn:hover {
+    font-size: 1.05rem;
   }
 
   .game-controls {
-    padding: 14px 10px;
+    padding: 12px 15px;
+    gap: 8px;
   }
 
   .control-btn {
-    padding: 6px 8px;
-    font-size: 0.8rem;
+    padding: 8px 15px;
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+
+  .final-scene-actions {
+    padding: 20px;
+    gap: 12px;
+  }
+
+  .modal-content {
+    padding: 20px;
+    margin: 15px;
+  }
+
+  .game-message {
+    top: 15px;
+    right: 15px;
+    padding: 12px 18px;
   }
 }
 </style>

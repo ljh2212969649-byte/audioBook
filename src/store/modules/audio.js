@@ -104,6 +104,12 @@ const actions = {
     }
   },
 
+  async unlockAudioContext({ state }) {
+    if (state.audioManager) {
+      return await state.audioManager.unlockAudioContext()
+    }
+  },
+
   stopAllVoices({ state }) {
     if (state.audioManager) {
       state.audioManager.stopAllVoices()

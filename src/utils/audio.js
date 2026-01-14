@@ -54,10 +54,27 @@ class VueAudioManager {
       this.loadVolumeSettings()
       
       console.log('✅ 音频系统初始化成功')
+      console.log('🔊 注意：移动端需要用户交互才能播放音频')
     } catch (error) {
       console.error('音频系统初始化失败:', error)
       throw error
     }
+  }
+  
+  // 解锁音频上下文（针对移动端自动播放限制）
+  async unlockAudioContext() {
+    if (this.audioContext && this.audioContext.state === 'suspended') {
+      try {
+        console.log('🔓 尝试解锁音频上下文...')
+        await this.audioContext.resume()
+        console.log('✅ 音频上下文已解锁')
+        return true
+      } catch (error) {
+        console.error('❌ 解锁音频上下文失败:', error)
+        return false
+      }
+    }
+    return true
   }
 
   async preloadSounds() {
@@ -173,6 +190,10 @@ class VueAudioManager {
       const voiceVolume = this.getEffectiveVolume('voice');
       console.log('🔊 设置语音音量:', voiceVolume);
       voiceAudio.volume = voiceVolume;
+      
+      // 针对移动端：先尝试解锁音频上下文
+      console.log('🔓 针对移动端：尝试解锁音频上下文...');
+      await this.unlockAudioContext();
       
       // 播放语音文件
       console.log('▶️ 开始播放语音文件...');
