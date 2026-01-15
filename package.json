@@ -1,7 +1,7 @@
 {
   "name": "cafe-vue",
   "version": "1.0.0",
-  "description": "街角的暖光 - Vue.js版本",
+  "description": "拾光咖啡馆 - Vue.js版本",
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",

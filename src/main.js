@@ -80,15 +80,6 @@ const initializeApp = async () => {
     // 显示加载状态
     document.body.classList.add('app-loading')
     
-    // 初始化音频管理器
-    await initAudioManager()
-    
-    // 加载用户设置
-    await store.dispatch('settings/loadSettings')
-    
-    // 加载游戏数据
-    await store.dispatch('game/loadGameData')
-    
     // 安装Vuex store
     app.use(store)
     
@@ -97,6 +88,15 @@ const initializeApp = async () => {
     
     // 安装Ant Design Vue
     app.use(Antd)
+    
+    // 加载用户设置
+    await store.dispatch('settings/loadSettings')
+    
+    // 初始化音频管理器
+    await initAudioManager()
+    
+    // 加载游戏数据
+    await store.dispatch('game/loadGameData')
     
     // 挂载应用
     app.mount('#app')

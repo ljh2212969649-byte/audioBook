@@ -7,7 +7,7 @@ const routes = [
     name: 'Home',
     component: () => import('@/components/Game/GameStart.vue'),
     meta: {
-      title: '街角的暖光 - 主菜单',
+      title: '拾光咖啡馆 - 主菜单',
       requiresAudio: true
     }
   },
@@ -16,7 +16,7 @@ const routes = [
     name: 'Game',
     component: () => import('@/components/Game/GameScene.vue'),
     meta: {
-      title: '街角的暖光 - 游戏进行中',
+      title: '拾光咖啡馆 - 游戏进行中',
       requiresAudio: true,
       gameMode: true
     }
@@ -26,7 +26,7 @@ const routes = [
     name: 'Credits',
     component: () => import('@/components/Game/Credits.vue'),
     meta: {
-      title: '街角的暖光 - 制作人员',
+      title: '拾光咖啡馆 - 制作人员',
       requiresAudio: false
     }
   },
@@ -35,7 +35,7 @@ const routes = [
     name: 'Settings',
     component: () => import('@/components/Game/Settings.vue'),
     meta: {
-      title: '街角的暖光 - 游戏设置',
+      title: '拾光咖啡馆 - 游戏设置',
       requiresAudio: false
     }
   },

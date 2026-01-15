@@ -44,6 +44,26 @@ const actions = {
       commit('SET_AUDIO_MANAGER', audioManager)
       commit('SET_INITIALIZED', true)
 
+      // 音频初始化完成后，从设置模块同步音量
+      console.log('🔄 音频初始化完成，从设置模块同步音量...')
+      const settings = JSON.parse(localStorage.getItem('cafe_game_settings') || '{}')
+      const volumes = {}
+      if (settings.masterVolume !== undefined) {
+        volumes.master = parseInt(settings.masterVolume) / 100
+      }
+      if (settings.musicVolume !== undefined) {
+        volumes.music = parseInt(settings.musicVolume) / 100
+      }
+      if (settings.sfxVolume !== undefined) {
+        volumes.sfx = parseInt(settings.sfxVolume) / 100
+      }
+      if (settings.voiceVolume !== undefined) {
+        volumes.voice = parseInt(settings.voiceVolume) / 100
+      }
+      if (Object.keys(volumes).length > 0) {
+        await dispatch('setVolumes', volumes)
+      }
+
       // 注册音量变化同步回调 - 关键修复！
       const syncVolumeToSettings = (type, volume) => {
         const settingsMap = {
@@ -66,14 +86,8 @@ const actions = {
 
       audioManager.onVolumeChange(syncVolumeToSettings)
 
-      // 设置默认音量
-      console.log('🔊 设置默认音量...')
-      await dispatch('setVolumes', {
-        master: 0.8,
-        music: 0.7,
-        sfx: 0.8,
-        voice: 1.0
-      })
+      // 不设置默认音量，而是从游戏设置中获取当前音量
+      console.log('🔊 音频系统初始化完成，准备从游戏设置获取音量...')
 
       console.log('✅ 音频系统初始化完成')
 

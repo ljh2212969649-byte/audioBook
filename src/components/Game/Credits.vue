@@ -4,7 +4,7 @@
       <h1 class="credits-title">制作人员</h1>
       
       <div class="credits-section">
-        <h2>街角的暖光</h2>
+        <h2>拾光咖啡馆</h2>
         <p class="subtitle">一个充满神秘与温馨的互动故事</p>
       </div>
       

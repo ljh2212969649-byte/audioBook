@@ -643,15 +643,43 @@ class VueAudioManager {
   }
 
   loadVolumeSettings() {
+    // 1. 优先从游戏设置加载音量（0-100范围）
+    try {
+      const gameSettings = localStorage.getItem('cafe_game_settings')
+      if (gameSettings) {
+        const settings = JSON.parse(gameSettings)
+        if (settings.masterVolume !== undefined) {
+          this.volumes.master = parseInt(settings.masterVolume) / 100
+        }
+        if (settings.musicVolume !== undefined) {
+          this.volumes.music = parseInt(settings.musicVolume) / 100
+        }
+        if (settings.sfxVolume !== undefined) {
+          this.volumes.sfx = parseInt(settings.sfxVolume) / 100
+        }
+        if (settings.voiceVolume !== undefined) {
+          this.volumes.voice = parseInt(settings.voiceVolume) / 100
+        }
+        console.log('🎮 从游戏设置加载音量:', this.volumes)
+        return
+      }
+    } catch (error) {
+      console.warn('从游戏设置加载音量失败:', error)
+    }
+    
+    // 2. 回退到音频设置
     const saved = localStorage.getItem('cafe_audio_settings')
     if (saved) {
       try {
         const settings = JSON.parse(saved)
         this.volumes = { ...this.volumes, ...settings.volumes }
         this.isMuted = settings.isMuted || false
+        console.log('🔊 从音频设置加载音量:', this.volumes)
       } catch (error) {
         console.warn('加载音量设置失败:', error)
       }
+    } else {
+      console.log('📊 使用默认音量设置:', this.volumes)
     }
   }
 }
