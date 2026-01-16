@@ -78,47 +78,20 @@ class VueAudioManager {
   }
 
   async preloadSounds() {
-    console.log('🔄 开始预加载音效文件:', this.soundFiles);
+    console.log('🎵 初始化音效系统，不预加载所有音效（采用懒加载策略）');
     
-    const loadPromises = Object.entries(this.soundFiles).map(async ([key, url]) => {
-      try {
-        console.log(`🔄 加载音效: ${key} -> ${url}`);
-        const audio = new Audio()
-        audio.preload = 'auto'
-        audio.src = url
-        
-        // 等待音频加载
-        await new Promise((resolve, reject) => {
-          const timeout = setTimeout(() => {
-            console.warn(`⏰ 音效加载超时: ${key}`);
-            reject(new Error(`加载超时: ${key}`));
-          }, 5000);
-          
-          audio.addEventListener('canplaythrough', () => {
-            clearTimeout(timeout);
-            console.log(`✅ 音效加载成功: ${key}`);
-            resolve();
-          });
-          audio.addEventListener('error', (error) => {
-            clearTimeout(timeout);
-            console.error(`❌ 音效加载失败: ${key}`, error);
-            reject(error);
-          });
-        })
-        
-        this.sounds.set(key, audio)
-        console.log(`✅ 已添加到音效池: ${key}`);
-      } catch (error) {
-        console.warn(`⚠️ 音效加载失败: ${key}`, error)
-        // 创建空的音频对象避免错误
-        const emptyAudio = new Audio();
-        this.sounds.set(key, emptyAudio)
-        console.log(`⚠️ 已添加空音频对象: ${key}`);
-      }
+    // 1. 只创建必要的音频对象但不加载资源
+    // 这样可以确保音效键存在，但不会立即加载所有音频文件
+    Object.keys(this.soundFiles).forEach(key => {
+      const audio = new Audio()
+      audio.preload = 'none' // 设置为不预加载
+      this.sounds.set(key, audio)
     })
-
-    await Promise.allSettled(loadPromises)
-    console.log('🎵 预加载完成，可用音效:', Array.from(this.sounds.keys()));
+    
+    console.log('✅ 音效系统初始化完成，共注册', this.sounds.size, '个音效键');
+    console.log('🔍 可用音效键:', Array.from(this.sounds.keys()));
+    
+    return Promise.resolve()
   }
 
   async playSound(key, options = {}) {
@@ -131,11 +104,39 @@ class VueAudioManager {
     }
 
     try {
+      // 检查音频是否需要懒加载
+      if (!audio.src && this.soundFiles[key]) {
+        console.log(`🔄 懒加载音效: ${key} -> ${this.soundFiles[key]}`)
+        
+        // 设置音频源
+        audio.src = this.soundFiles[key]
+        audio.preload = 'auto'
+        
+        // 等待音频加载完成
+        await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            console.warn(`⏰ 音效加载超时: ${key}`)
+            reject(new Error(`加载超时: ${key}`))
+          }, 5000)
+          
+          audio.addEventListener('canplaythrough', () => {
+            clearTimeout(timeout)
+            console.log(`✅ 音效加载成功: ${key}`)
+            resolve()
+          })
+          audio.addEventListener('error', (error) => {
+            clearTimeout(timeout)
+            console.error(`❌ 音效加载失败: ${key}`, error)
+            reject(error)
+          })
+        })
+      }
+      
       // 重置音频
       audio.currentTime = 0
       
       // 设置音量 - 根据指定类型或自动检测应用相应的音量
-      const volumeType = options.volumeType || this.getAudioType(key);
+      const volumeType = options.volumeType || this.getAudioType(key)
       const volume = (options.volume || 1) * this.getEffectiveVolume(volumeType)
       audio.volume = Math.min(volume, 1)
       
@@ -185,6 +186,34 @@ class VueAudioManager {
       }
       
       console.log('✅ 找到语音文件:', voiceKey, voiceAudio);
+
+      // 检查音频是否需要懒加载
+      if (!voiceAudio.src && this.soundFiles[voiceKey]) {
+        console.log(`🔄 懒加载语音: ${voiceKey} -> ${this.soundFiles[voiceKey]}`)
+        
+        // 设置音频源
+        voiceAudio.src = this.soundFiles[voiceKey]
+        voiceAudio.preload = 'auto'
+        
+        // 等待音频加载完成
+        await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            console.warn(`⏰ 语音加载超时: ${voiceKey}`)
+            reject(new Error(`加载超时: ${voiceKey}`))
+          }, 5000)
+          
+          voiceAudio.addEventListener('canplaythrough', () => {
+            clearTimeout(timeout)
+            console.log(`✅ 语音加载成功: ${voiceKey}`)
+            resolve()
+          })
+          voiceAudio.addEventListener('error', (error) => {
+            clearTimeout(timeout)
+            console.error(`❌ 语音加载失败: ${voiceKey}`, error)
+            reject(error)
+          })
+        })
+      }
 
       // 设置语音音量
       const voiceVolume = this.getEffectiveVolume('voice');

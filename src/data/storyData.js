@@ -6,9 +6,9 @@ export const storyData = {
       { text: '跟着人群过马路，至少先动起来', next: 'A2' }
     ],
     image: require('@/assets/images/start.png'),
-    audio: 'door',
-    ambient: ['jazz'],
-    voiceText: '欢迎来到深夜咖啡馆'
+    audio: 'melancholy_piano_snow',
+    ambient: ['wind_snow', 'distant_traffic'],
+    voiceText: '失业第七天的雪夜，红灯变绿，人群散去，你被留在了十字路口'
   },
 
   A2: {
