@@ -89,11 +89,11 @@ const initializeApp = async () => {
     // 安装Ant Design Vue
     app.use(Antd)
     
-    // 加载用户设置
-    await store.dispatch('settings/loadSettings')
-    
     // 初始化音频管理器
     await initAudioManager()
+    
+    // 加载用户设置并同步到音频
+    await store.dispatch('settings/loadSettings')
     
     // 加载游戏数据
     await store.dispatch('game/loadGameData')

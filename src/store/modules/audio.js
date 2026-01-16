@@ -31,8 +31,14 @@ const mutations = {
 }
 
 const actions = {
-  async initialize({ commit, dispatch }) {
+  async initialize({ commit, dispatch, state }) {
     try {
+      // 检查是否已初始化
+      if (state.isInitialized) {
+        console.log('🔊 音频系统已初始化，跳过重复初始化')
+        return
+      }
+      
       console.log('🔧 开始初始化音频系统...')
 
       const audioManager = new VueAudioManager()
@@ -43,26 +49,6 @@ const actions = {
 
       commit('SET_AUDIO_MANAGER', audioManager)
       commit('SET_INITIALIZED', true)
-
-      // 音频初始化完成后，从设置模块同步音量
-      console.log('🔄 音频初始化完成，从设置模块同步音量...')
-      const settings = JSON.parse(localStorage.getItem('cafe_game_settings') || '{}')
-      const volumes = {}
-      if (settings.masterVolume !== undefined) {
-        volumes.master = parseInt(settings.masterVolume) / 100
-      }
-      if (settings.musicVolume !== undefined) {
-        volumes.music = parseInt(settings.musicVolume) / 100
-      }
-      if (settings.sfxVolume !== undefined) {
-        volumes.sfx = parseInt(settings.sfxVolume) / 100
-      }
-      if (settings.voiceVolume !== undefined) {
-        volumes.voice = parseInt(settings.voiceVolume) / 100
-      }
-      if (Object.keys(volumes).length > 0) {
-        await dispatch('setVolumes', volumes)
-      }
 
       // 注册音量变化同步回调 - 关键修复！
       const syncVolumeToSettings = (type, volume) => {

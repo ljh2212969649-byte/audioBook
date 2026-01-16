@@ -58,8 +58,7 @@ const actions = {
     try {
       commit('SET_LOADING', true)
       
-      // 初始化音频系统
-      await dispatch('audio/initialize', null, { root: true })
+      // 音频系统已在main.js中初始化，此处不再重复初始化
       
       // 加载游戏设置
       await dispatch('settings/loadSettings', null, { root: true })
