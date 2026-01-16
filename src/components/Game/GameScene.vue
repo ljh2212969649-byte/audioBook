@@ -232,9 +232,8 @@ export default {
     },
 
     totalScenes() {
-      // 动态计算storyData中的总场景数
-      const scenes = this.$store.getters["game/allScenes"];
-      return scenes ? Object.keys(scenes).length : 44;
+      // 从缓存获取总场景数，避免重复计算
+      return this.$store.state.game.totalScenes || 44;
     },
   },
   methods: {
@@ -343,7 +342,7 @@ export default {
     typewriterText() {
       // 清除之前的定时器
       if (this.typewriterTimer) {
-        clearInterval(this.typewriterTimer);
+        cancelAnimationFrame(this.typewriterTimer);
         this.typewriterTimer = null;
       }
 
@@ -367,17 +366,24 @@ export default {
 
       const speed = speedMap[this.settings.textSpeed] || speedMap[3];
 
-      // 开始打字机效果
-      this.typewriterTimer = setInterval(() => {
-        if (index < fullText.length) {
-          this.displayedTextLength++;
-          index++;
-        } else {
-          // 文本显示完成，清除定时器
-          clearInterval(this.typewriterTimer);
-          this.typewriterTimer = null;
+      // 使用 requestAnimationFrame 优化打字机效果
+      let lastTime = 0;
+      const typewriterLoop = (timestamp) => {
+        if (!lastTime || timestamp - lastTime >= speed) {
+          if (index < fullText.length) {
+            this.displayedTextLength++;
+            index++;
+            lastTime = timestamp;
+          } else {
+            // 文本显示完成
+            this.typewriterTimer = null;
+            return;
+          }
         }
-      }, speed);
+        this.typewriterTimer = requestAnimationFrame(typewriterLoop);
+      };
+
+      this.typewriterTimer = requestAnimationFrame(typewriterLoop);
     },
 
     async revealText() {

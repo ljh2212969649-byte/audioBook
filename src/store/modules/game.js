@@ -8,7 +8,8 @@ const state = () => ({
   visitedScenes: ['start'],
   isGameInitialized: false,
   isLoading: false,
-  error: null
+  error: null,
+  totalScenes: Object.keys(storyData).length
 })
 
 const mutations = {

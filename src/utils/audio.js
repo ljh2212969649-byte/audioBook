@@ -132,9 +132,14 @@ class VueAudioManager {
       // 添加到当前播放列表
       if (!options.loop) {
         this.currentSounds.add(audio)
-        audio.addEventListener('ended', () => {
+        // 先移除旧的监听器
+        audio.removeEventListener('ended', audio._endedHandler)
+        // 定义新的事件处理器
+        audio._endedHandler = () => {
           this.currentSounds.delete(audio)
-        })
+          audio.removeEventListener('ended', audio._endedHandler)
+        }
+        audio.addEventListener('ended', audio._endedHandler)
       }
       
       return audio
@@ -212,18 +217,31 @@ class VueAudioManager {
         console.log('✅ 语音播放成功启动');
       }
       
-      // 监听播放结束
-      voiceAudio.addEventListener('ended', () => {
+      // 先移除旧的监听器，避免内存泄漏
+      voiceAudio.removeEventListener('ended', voiceAudio._endedHandler)
+      voiceAudio.removeEventListener('error', voiceAudio._errorHandler)
+      
+      // 定义新的事件处理器
+      voiceAudio._endedHandler = () => {
         console.log('🎵 语音播放结束');
         this.isVoicePlaying = false
         if (onProgress) onProgress(100)
-      })
+        // 清理监听器
+        voiceAudio.removeEventListener('ended', voiceAudio._endedHandler)
+        voiceAudio.removeEventListener('error', voiceAudio._errorHandler)
+      }
       
-      // 监听播放错误
-      voiceAudio.addEventListener('error', (error) => {
+      voiceAudio._errorHandler = (error) => {
         console.error('❌ 语音播放错误:', error);
         this.isVoicePlaying = false;
-      });
+        // 清理监听器
+        voiceAudio.removeEventListener('ended', voiceAudio._endedHandler)
+        voiceAudio.removeEventListener('error', voiceAudio._errorHandler)
+      }
+      
+      // 添加新的监听器
+      voiceAudio.addEventListener('ended', voiceAudio._endedHandler)
+      voiceAudio.addEventListener('error', voiceAudio._errorHandler);
       
       // 如果有进度回调，也模拟进度更新
       if (onProgress && voiceAudio.duration) {
@@ -234,7 +252,7 @@ class VueAudioManager {
           if (voiceAudio.ended || progress >= 100) {
             clearInterval(interval)
           }
-        }, 100)
+        }, 250)
       }
       
     } catch (error) {

@@ -261,6 +261,7 @@ th {
 .slide-up-enter-active,
 .slide-up-leave-active {
   transition: transform var(--transition-base);
+  will-change: transform;
 }
 
 .slide-up-enter-from,
@@ -271,6 +272,7 @@ th {
 .scale-enter-active,
 .scale-leave-active {
   transition: transform var(--transition-base);
+  will-change: transform;
 }
 
 .scale-enter-from,

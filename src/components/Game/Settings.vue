@@ -24,7 +24,8 @@
               min="0"
               max="100"
               v-model="settings.masterVolume"
-              @input="updateSetting('masterVolume', $event.target.value)"
+              @input="updateSettingRealtime('masterVolume', $event.target.value)"
+              @change="saveSetting('masterVolume', $event.target.value)"
               class="custom-slider"
             />
             <div class="slider-value">{{ settings.masterVolume }}%</div>
@@ -40,7 +41,8 @@
               min="0"
               max="100"
               v-model="settings.musicVolume"
-              @input="updateSetting('musicVolume', $event.target.value)"
+              @input="updateSettingRealtime('musicVolume', $event.target.value)"
+              @change="saveSetting('musicVolume', $event.target.value)"
               class="custom-slider"
             />
             <div class="slider-value">{{ settings.musicVolume }}%</div>
@@ -56,7 +58,8 @@
               min="0"
               max="100"
               v-model="settings.sfxVolume"
-              @input="updateSetting('sfxVolume', $event.target.value)"
+              @input="updateSettingRealtime('sfxVolume', $event.target.value)"
+              @change="saveSetting('sfxVolume', $event.target.value)"
               class="custom-slider"
             />
             <div class="slider-value">{{ settings.sfxVolume }}%</div>
@@ -73,7 +76,8 @@
               min="0"
               max="100"
               v-model="settings.voiceVolume"
-              @input="updateSetting('voiceVolume', $event.target.value)"
+              @input="updateSettingRealtime('voiceVolume', $event.target.value)"
+              @change="saveSetting('voiceVolume', $event.target.value)"
               class="custom-slider"
             />
             <div class="slider-value">{{ settings.voiceVolume }}%</div>
@@ -142,7 +146,8 @@
               min="1"
               max="5"
               v-model="settings.textSpeed"
-              @input="updateSetting('textSpeed', $event.target.value)"
+              @input="updateSettingRealtime('textSpeed', $event.target.value)"
+              @change="saveSetting('textSpeed', $event.target.value)"
               class="custom-slider"
             />
             <div class="speed-labels">
@@ -177,9 +182,9 @@
       </div> -->
       
       <div class="back-button-container">
-        <button @click="saveAllSettings" class="save-button">
+        <!-- <button @click="saveAllSettings" class="save-button">
           💾 保存所有设置
-        </button>
+        </button> -->
         <button @click="handleClose" class="back-button">
           关闭
         </button>
@@ -251,12 +256,12 @@ export default {
       }
     },
     
-    // 统一的设置更新方法
-    async updateSetting(key, value) {
+    // 实时更新（滑块拖动时）
+    async updateSettingRealtime(key, value) {
       // 更新本地状态
       this.localSettings[key] = value
       
-      // 如果是音量设置，需要同步到音频模块
+      // 如果是音量设置，实时更新音频模块
       if (key.includes('Volume')) {
         const volumeType = this.getVolumeType(key)
         const volumeValue = parseInt(value) / 100 // 转换为 0-1 范围
@@ -272,17 +277,20 @@ export default {
           volume: volumeValue
         })
       }
-      
+    },
+    
+    // 保存设置到 Vuex 和 localStorage
+    async saveSetting(key, value) {
       // 更新设置模块
       await this.$store.dispatch('settings/updateSetting', { key, value })
       
-      // 立即保存到 localStorage
+      // 保存到 localStorage
       await this.saveSettings()
-      
-      // 显示实时生效提示
-      if (key.includes('Volume')) {
-        // this.showMessage(`音量设置已实时生效: ${value}%`)
-      }
+    },
+    
+    // 统一的设置更新方法
+    async updateSetting(key, value) {
+      await this.updateSettingRealtime(key, value)
     },
     
     // 映射设置键名到音频类型
