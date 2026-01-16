@@ -30,15 +30,6 @@ const routes = [
       requiresAudio: false
     }
   },
-  {
-    path: '/settings',
-    name: 'Settings',
-    component: () => import('@/components/Game/Settings.vue'),
-    meta: {
-      title: '拾光咖啡馆 - 游戏设置',
-      requiresAudio: false
-    }
-  },
   // 通配符路由 - 放在最后
   {
     path: '/:pathMatch(.*)*',

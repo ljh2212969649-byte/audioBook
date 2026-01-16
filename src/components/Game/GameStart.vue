@@ -25,7 +25,7 @@
           加载存档
         </button> -->
         <button @click="showCredits = true" class="secondary-btn">制作人员</button>
-        <button @click="$router.push('/settings')" class="secondary-btn">设置</button>
+        <button @click="showSettings = true" class="secondary-btn">设置</button>
         <!-- 管理员入口 -->
         <button @click="showAdminModal = true" class="secondary-btn" style="opacity: 0.7;">
           <span class="btn-icon">🔧</span>
@@ -51,8 +51,10 @@
         <button @click="showLoadModal = false" class="close-btn">关闭</button>
       </div>
     </div>
-
-    <!-- 制作人员 -->
+    <!-- 设置弹窗 -->
+    <Settings v-model:visible="showSettings" />
+    
+    <!-- 制作人员弹窗 -->
     <div v-if="showCredits" class="modal-overlay" @click="showCredits = false">
       <div class="modal-content" @click.stop>
         <h3>制作人员</h3>
@@ -93,13 +95,18 @@
 
 <script>
 import { mapGetters, mapActions } from 'vuex'
+import Settings from './Settings.vue'
 
 export default {
+  components: {
+    Settings
+  },
   name: 'GameStart',
   data() {
     return {
       showLoadModal: false,
       showCredits: false,
+      showSettings: false,
       showAdminModal: false,
       adminSceneId: '',
       adminError: '',

@@ -75,7 +75,7 @@
 
     <!-- 游戏控制面板 -->
     <div class="game-controls">
-      <button @click="$router.push('/settings')" class="control-btn">
+      <button @click="showSettings = true" class="control-btn">
         <span>⚙️</span>
         设置
       </button>
@@ -160,13 +160,20 @@
     <div v-if="message" class="game-message" :class="message.type">
       {{ message.text }}
     </div>
+    
+    <!-- 设置弹窗 -->
+    <Settings v-model:visible="showSettings" />
   </div>
 </template>
 
 <script>
 import { mapState, mapActions, mapGetters } from "vuex";
+import Settings from './Settings.vue';
 
 export default {
+  components: {
+    Settings
+  },
   name: "GameScene",
   data() {
       return {
@@ -183,6 +190,7 @@ export default {
         typewriterTimer: null,
         isVoicePanelOpen: false, // 控制旁白面板显示/隐藏
         audioUnlocked: false, // 跟踪音频是否已解锁（针对移动端）
+        showSettings: false, // 控制设置弹窗显示/隐藏
       };
     },
   computed: {
@@ -1716,7 +1724,7 @@ export default {
   .scene-description {
     font-size: 1.1rem;
     padding: 20px 15px;
-    max-height: 35vh;
+    max-height: 40vh;
     line-height: 1.7;
   }
 

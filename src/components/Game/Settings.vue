@@ -1,7 +1,15 @@
 <template>
-  <div class="settings-container">
-    <div class="settings-content">
-      <h1 class="settings-title">游戏设置</h1>
+  <Teleport to="body">
+    <div v-if="visible" class="settings-modal-overlay" @click.self="handleClose">
+      <div class="settings-modal-content">
+        <div class="settings-modal-header">
+          <h2 class="settings-modal-title">游戏设置</h2>
+          <button class="settings-modal-close" @click="handleClose">
+            ✕
+          </button>
+        </div>
+        <div class="settings-modal-body">
+          <div class="settings-content">
       
       <!-- 音频设置 -->
       <div class="settings-section">
@@ -172,12 +180,15 @@
         <button @click="saveAllSettings" class="save-button">
           💾 保存所有设置
         </button>
-        <button @click="goHome" class="back-button">
-          返回主菜单
+        <button @click="handleClose" class="back-button">
+          关闭
         </button>
       </div>
     </div>
   </div>
+</div>
+</div>
+  </Teleport>
 </template>
 
 <script>
@@ -185,6 +196,13 @@ import { mapState, mapActions } from 'vuex'
 
 export default {
   name: 'Settings',
+  props: {
+    visible: {
+      type: Boolean,
+      default: false
+    }
+  },
+  emits: ['update:visible', 'close'],
   data() {
     return {
       localSettings: {} // 用于临时存储当前编辑的设置
@@ -347,8 +365,9 @@ export default {
       }
     },
     
-    goHome() {
-      this.$router.push('/')
+    handleClose() {
+      this.$emit('update:visible', false)
+      this.$emit('close')
     },
     
     async saveAllSettings() {
@@ -398,44 +417,95 @@ export default {
 </script>
 
 <style scoped>
-.settings-container {
-  min-height: 100vh;
-  background: linear-gradient(to bottom, #0f3460, #16213e, #1a1a2e);
-  color: #e6e6e6;
-  padding: 2rem;
-  overflow-y: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.settings-container::before {
-  content: '';
-  position: absolute;
+.settings-modal-overlay {
+  position: fixed;
   top: 0;
   left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  padding-top: 50px;
+  animation: fadeIn 0.3s ease;
+}
+
+.settings-modal-content {
   width: 100%;
-  height: 100%;
-  background: 
-    radial-gradient(circle at 20% 80%, rgba(76, 201, 240, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(255, 107, 107, 0.05) 0%, transparent 50%);
-  pointer-events: none;
+  max-width: 600px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 1px solid rgba(76, 201, 240, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  animation: slideDown 0.3s ease;
+}
+
+.settings-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #16213e, #1a1a2e);
+  border-bottom: 1px solid rgba(76, 201, 240, 0.2);
+}
+
+.settings-modal-title {
+  margin: 0;
+  color: #4cc9f0;
+  font-size: 1.4rem;
+  font-weight: bold;
+  background: linear-gradient(45deg, #4cc9f0, #a8dadc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.settings-modal-close {
+  background: none;
+  border: none;
+  color: #a9a9b8;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  transition: color 0.3s ease;
+}
+
+.settings-modal-close:hover {
+  color: #4cc9f0;
+}
+
+.settings-modal-body {
+  padding: 20px;
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+  background: #1a1a2e;
 }
 
 .settings-content {
-  max-width: 500px;
-  width: 90%;
-  background: rgba(22, 33, 62, 0.8);
-  backdrop-filter: blur(10px);
-  border-radius: 20px;
-  padding: 3rem 2.5rem;
-  border: 1px solid rgba(76, 201, 240, 0.2);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  position: relative;
-  z-index: 1;
-  max-height: 90vh;
-  overflow-y: auto;
+  width: 100%;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* 自定义滚动条样式 */
@@ -455,18 +525,6 @@ export default {
 
 .settings-content::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(45deg, #2a8bb8, #4cc9f0);
-}
-
-.settings-title {
-  font-size: 2.5rem;
-  text-align: center;
-  margin-bottom: 2.5rem;
-  background: linear-gradient(45deg, #4cc9f0, #a8dadc);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  font-weight: bold;
-  text-shadow: 0 0 30px rgba(76, 201, 240, 0.3);
 }
 
 .settings-section {
@@ -730,28 +788,89 @@ export default {
 }
 
 @media (max-width: 768px) {
-  .settings-container {
-    padding: 1rem;
+  .settings-modal-overlay {
+    padding-top: 30px;
+    background: rgba(0, 0, 0, 0.85);
   }
-  
-  .settings-content {
-    padding: 2rem 1.5rem;
+
+  .settings-modal-content {
+    max-width: 95vw;
+    border-radius: 12px;
   }
-  
-  .settings-title {
-    font-size: 2rem;
+
+  .settings-modal-header {
+    padding: 12px 16px;
   }
-  
-  .volume-control {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
+
+  .settings-modal-title {
+    font-size: 1.2rem;
   }
-  
+
+  .settings-modal-body {
+    padding: 16px;
+    max-height: calc(100vh - 120px);
+  }
+
+  .setting-item {
+    margin-bottom: 1.2rem;
+  }
+
+  .setting-item label {
+    font-size: 1rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .slider-control {
+    gap: 0.8rem;
+  }
+
+  .custom-slider {
+    height: 8px;
+  }
+
+  .custom-slider::-webkit-slider-thumb,
+  .custom-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  .slider-value {
+    font-size: 1rem;
+    min-width: 45px;
+  }
+
+  .settings-section h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .save-button,
+  .back-button {
+    padding: 0.8rem 1.5rem;
+    font-size: 1rem;
+  }
+
+  .back-button-container {
+    gap: 1rem;
+  }
+
+  .checkbox-label {
+    font-size: 1rem;
+  }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+  }
+
+  .speed-labels {
+    font-size: 0.8rem;
+  }
+
   .volume-value {
     text-align: left;
   }
-  
+
   .back-button {
     padding: 0.8rem 1.5rem;
     font-size: 1rem;
