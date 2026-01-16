@@ -15,13 +15,20 @@ module.exports = defineConfig({
   // 开发服务器配置
   devServer: {
     port: 8080,
-    host: 'localhost',
+    host: '0.0.0.0', // 监听所有网络接口，允许手机通过IP访问
+    allowedHosts: 'all', // 允许所有主机访问
     https: false,
     hot: true,
+    open: true,
     client: {
       overlay: {
         warnings: false,
         errors: true
+      },
+      webSocketURL: {
+        hostname: '0.0.0.0',
+        pathname: '/ws',
+        port: 8080
       }
     }
   },

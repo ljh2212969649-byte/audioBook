@@ -1,3 +1,5 @@
+import soundFiles from '@/data/soundFiles'
+
 class VueAudioManager {
   constructor() {
     this.audioContext = null
@@ -16,30 +18,8 @@ class VueAudioManager {
     this.pendingMusicRestore = [] // 新增：待恢复的背景音乐列表
     this.currentAmbient = [] // 新增：当前播放的环境音效
     
-    // 音效文件映射
-    this.soundFiles = {
-      // 音效-背景音
-      'jazz': require('@/assets/sounds/jazz.mp3'),
-      'rain': require('@/assets/sounds/rain.mp3'),
-      'city_distant': require('@/assets/sounds/city_distant.mp3'),
-      'door': require('@/assets/sounds/door.mp3'),
-      'page': require('@/assets/sounds/page.mp3'),
-      'coffee': require('@/assets/sounds/coffee.mp3'),
-      'clock': require('@/assets/sounds/clock.mp3'),
-      'heartbeat': require('@/assets/sounds/heartbeat.mp3'),
-      'thunder': require('@/assets/sounds/thunder.mp3'),
-      'key': require('@/assets/sounds/key.mp3'),
-      'magic': require('@/assets/sounds/magic.mp3'),
-      'mystery': require('@/assets/sounds/mystery.mp3'),
-      'revelation': require('@/assets/sounds/revelation.mp3'),
-      // 旁白
-      'voice_start': require('@/assets/voice/voice_start.mp3'),
-      'voice_scene1': require('@/assets/voice/voice_scene1.mp3'),
-      'voice_scene1alt': require('@/assets/voice/voice_scene1alt.mp3'),
-      'voice_scene2': require('@/assets/voice/voice_scene2.mp3'),
-      'voice_scene2a': require('@/assets/voice/voice_scene2a.mp3'),
-      'voice_scene2b': require('@/assets/voice/voice_scene2b.mp3'),
-    }
+    // 音效文件映射（从外部文件引入）
+    this.soundFiles = soundFiles
   }
 
   async initialize() {
