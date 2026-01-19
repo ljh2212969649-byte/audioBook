@@ -17,6 +17,7 @@ class VueAudioManager {
     this.onVolumeChangeCallbacks = []
     this.pendingMusicRestore = [] // 新增：待恢复的背景音乐列表
     this.currentAmbient = [] // 新增：当前播放的环境音效
+    this.currentSceneAudio = null // 新增：当前播放的场景主音效
     
     // 音效文件映射（从外部文件引入）
     this.soundFiles = soundFiles
@@ -121,8 +122,10 @@ class VueAudioManager {
       audio.volume = Math.min(volume, 1)
       
       // 设置循环
+      // 【配置项】从options传入，默认不循环
+      // options.loop = true  → 循环播放
+      // options.loop = false → 播放一次（默认）
       audio.loop = options.loop || false
-      
       // 播放音频
       const playPromise = audio.play()
       if (playPromise !== undefined) {
@@ -273,6 +276,13 @@ class VueAudioManager {
   }
 
   stopAllSounds() {
+    // 停止场景主音效
+    if (this.currentSceneAudio) {
+      this.currentSceneAudio.pause()
+      this.currentSceneAudio.currentTime = 0
+      this.currentSceneAudio = null
+    }
+    
     // 停止所有当前播放的非循环音效
     this.currentSounds.forEach(audio => {
       audio.pause()
@@ -356,7 +366,7 @@ class VueAudioManager {
           // 如果是环境音效，确保它在currentAmbient列表中
           if (this.currentAmbient.includes(key)) {
             // 环境音效需要循环播放
-            audio.loop = true;
+            audio.loop = false;
           }
         } catch (error) {
           console.warn(`恢复音频失败: ${key}`, error);
@@ -534,24 +544,68 @@ class VueAudioManager {
         // 等待500ms后开始播放新的环境音效
         setTimeout(() => {
           // 播放新的环境音效，明确指定为sfx类型
+          // 【配置项】控制环境音效是否循环播放
+          // scene.ambientLoop = true  → 循环播放
+          // scene.ambientLoop = false → 播放一次（默认）
+          const ambientLoop = scene.ambientLoop !== undefined ? scene.ambientLoop : false;
+          
           ambientChanges.toPlay.forEach(soundKey => {
-            this.playSound(soundKey, { loop: true, volume: 0.3, volumeType: 'sfx' });
+            this.playSound(soundKey, { loop: ambientLoop, volume: 0.3, volumeType: 'sfx' });
           });
           
           // 更新当前环境音效记录
           this.currentAmbient = [...scene.ambient];
         }, 500);
       } else {
-        // 新场景没有环境音效，停止当前播放的环境音效
-        this.fadeOutAmbient(500);
-        this.currentAmbient = [];
+        // 【重要】新场景没有环境音效（ambient为空或false），停止当前播放的环境音效
+        if (this.currentAmbient.length > 0) {
+          console.log(`🎵 场景没有环境音效，停止之前的环境音`);
+          this.fadeOutAmbient(500);
+          this.currentAmbient = [];
+        }
       }
       
       // 播放场景主音效，明确指定为music类型
       if (scene.audio) {
-        setTimeout(() => {
-          this.playSound(scene.audio, { volume: 0.8, volumeType: 'music' })
+        setTimeout(async () => {
+          // 检查当前是否正在播放相同的场景音效
+          const isSameAudio = this.currentSceneAudio && 
+                              this.currentSceneAudio.src && 
+                              this.currentSceneAudio.src.includes(scene.audio);
+          
+          // 如果是相同的音效且正在播放，不重新播放
+          if (isSameAudio && !this.currentSceneAudio.paused) {
+            console.log(`🎵 继续播放相同的场景音效: ${scene.audio}`);
+            return;
+          }
+          
+          // 停止之前的场景主音效
+          if (this.currentSceneAudio) {
+            this.currentSceneAudio.pause();
+            this.currentSceneAudio.currentTime = 0;
+            this.currentSceneAudio = null;
+          }
+          
+          // 【配置项】控制场景主音效是否循环播放
+          // scene.audioLoop = true  → 循环播放（默认）
+          // scene.audioLoop = false → 播放一次
+          const audioLoop = scene.audioLoop !== undefined ? scene.audioLoop : true;
+          
+          // 播放新的场景主音效并跟踪
+          this.currentSceneAudio = await this.playSound(scene.audio, { 
+            volume: 0.8, 
+            volumeType: 'music',
+            loop: audioLoop  // 传递循环参数
+          });
         }, 500)
+      } else {
+        // 【重要】如果场景没有主音效（audio为空或false），停止之前的场景主音效
+        if (this.currentSceneAudio) {
+          console.log(`🎵 场景没有主音效，停止之前的音频`);
+          this.currentSceneAudio.pause();
+          this.currentSceneAudio.currentTime = 0;
+          this.currentSceneAudio = null;
+        }
       }
     }, 300)
   }
