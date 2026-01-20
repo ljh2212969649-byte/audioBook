@@ -149,8 +149,8 @@ export const storyData = {
       { text: '回家', next: 'A13' }
     ],
     image: require('@/assets/images/A12.png'),
-    audio: 'thick_snow_crunch',
-    ambient: [],
+    audio: '',
+    ambient: ['thick_snow_crunch'],
     voice: 'voice_A12',
     voiceText: '转身走进雪夜，在便利店买了面包和水，继续走向黑暗的公寓楼'
   },
@@ -174,6 +174,7 @@ export const storyData = {
     choices: [
       { text: '洗漱睡觉', next: 'A15' }
     ],
+    image: require('@/assets/images/A14.png'),
     ambient: ['phone_vibration'],
     voice: 'voice_A14',
     voiceText: '回复房东消息后，看着天花板发呆，从口袋里掏出那张会员卡'
@@ -185,6 +186,7 @@ export const storyData = {
     choices: [
       { text: '第二天早上', next: 'A16' }
     ],
+    image: require('@/assets/images/A15.png'),
     audio: '',
     ambient: ['bathroom_faucet'],
     voice: 'voice_A15',
@@ -197,6 +199,7 @@ export const storyData = {
     choices: [
       { text: '去咖啡馆', next: 'A17' }
     ],
+    image: require('@/assets/images/A16.png'),
     audio: '',
     ambient: ['alarm_clock_beep'],
     voice: 'voice_A16',
@@ -209,6 +212,7 @@ export const storyData = {
     choices: [
       { text: '“睡不着，就过来了”', next: 'A18' }
     ],
+    image: require('@/assets/images/A17.png'),
     ambient: ['morning_snow_sweep'],
     voice: 'voice_A17',
     voiceText: '清晨街道很安静，环卫工人在扫雪，早餐店排起队，你没有停留'
@@ -220,6 +224,7 @@ export const storyData = {
     choices: [
       { text: '接过咖啡，在窗边坐下', next: 'A19' }
     ],
+    image: require('@/assets/images/A18.png'),
     ambient: ['coffee_bean_check'],
     voice: 'voice_A18',
     voiceText: '推开咖啡馆的门，她正在整理咖啡豆，抬头露出很淡的笑容'
@@ -231,6 +236,7 @@ export const storyData = {
     choices: [
       { text: '就静静喝完这杯咖啡', next: 'A20' }
     ],
+    image: require('@/assets/images/A19.png'),
     ambient: ['espresso_machine_morning', 'phone_screen_tap'],
     voice: 'voice_A19',
     voiceText: '在窗边坐下，阳光洒在桌面上，打开招聘软件却迟迟没有滑动'
@@ -242,6 +248,7 @@ export const storyData = {
     choices: [
       { text: '“我叫林澈”', next: 'A21' }
     ],
+    image: require('@/assets/images/A20.png'),
     audio: 'morning_sunlight_music',
     ambient: ['slow_coffee_sip'],
     voice: 'voice_A20',
@@ -254,6 +261,7 @@ export const storyData = {
     choices: [
       { text: '点头确认', next: 'A22' }
     ],
+    image: require('@/assets/images/A21.png'),
     ambient: ['counter_wiping'],//不太契合
     voice: 'voice_A21',
     voiceText: '你告诉她你叫林澈，然后鼓起勇气问是否需要兼职帮手'
@@ -265,6 +273,7 @@ export const storyData = {
     choices: [
       { text: '“好，我下午过来”', next: 'A23' }
     ],
+    image: require('@/assets/images/A22.png'),
     audio: '',
     ambient: ['cash_register_open'],
     voice: 'voice_A22',
@@ -378,7 +387,7 @@ export const storyData = {
     choices: [
       { text: '第二天继续工作', next: 'A33' }
     ],
-    ambient: ['envelope_handover', 'apartment_door_close'],
+    ambient: ['envelope_handover'],
     voice: 'voice_A32',
     voiceText: '接过工资信封，握在手里有实在的重量，这是失业后第一笔收入'
   },
@@ -400,7 +409,7 @@ export const storyData = {
     choices: [
       { text: '“我能试试吗？”', next: 'A35' }
     ],
-    ambient: ['milk_steam_hiss', 'jug_tap_counter'],
+    ambient: ['milk_steam_hiss'],
     voice: 'voice_A34',
     voiceText: '她示范打奶泡，牛奶旋转膨胀，变得细腻绵密如天鹅绒'
   },
@@ -411,7 +420,7 @@ export const storyData = {
     choices: [
       { text: '检查成果', next: 'A36' }
     ],
-    ambient: ['first_steam_attempt', 'milk_splash'],
+    ambient: ['milk_splash'],
     voice: 'voice_A35',
     voiceText: '第一次尝试打奶泡，手有点抖，牛奶溅了出来，重来'
   },
@@ -422,7 +431,7 @@ export const storyData = {
     choices: [
       { text: '继续工作', next: 'A37' }
     ],
-    ambient: ['good_foam_check', 'satisfied_sip'],
+    ambient: ['satisfied_sip'],
     voice: 'voice_A36',
     voiceText: '尝到自己打的奶泡做的拿铁，口感顺滑，心里涌起成就感'
   },
@@ -433,7 +442,7 @@ export const storyData = {
     choices: [
       { text: '“是你带我看到的”', next: 'A38' }
     ],
-    ambient: ['coffee_book_pages', 'online_video'],
+    ambient: ['coffee_book_pages'],
     voice: 'voice_A37',
     voiceText: '开始上网看视频、翻咖啡书籍，对咖啡的热情越来越高'
   },
@@ -444,7 +453,7 @@ export const storyData = {
     choices: [
       { text: '等待周末的到来', next: 'A39' }
     ],
-    ambient: ['weekend_invitation', 'car_keys'],
+    ambient: ['car_keys'],
     voice: 'voice_A38',
     voiceText: '她邀请周末一起去进货，你毫不犹豫答应，想和她多待一会儿'
   },
@@ -455,7 +464,7 @@ export const storyData = {
     choices: [
       { text: '“但现在觉得，也许是转机”', next: 'A40' }
     ],
-    ambient: ['car_engine', 'city_driving'],
+    ambient: ['city_driving'],
     voice: 'voice_A39',
     voiceText: '在车上聊起过去，你坦白被裁的经历，她第一次提起自己的故事'
   },
@@ -466,7 +475,7 @@ export const storyData = {
     choices: [
       { text: '“所以开了这家店？”', next: 'A41' }
     ],
-    ambient: ['honest_reflection', 'windshield_wipers'],
+    ambient: ['windshield_wipers'],
     voice: 'voice_A40',
     voiceText: '你说失业也许是转机，发现了慢一点但实在的生活方式'
   },
@@ -476,6 +485,7 @@ export const storyData = {
     choices: [
       { text: '认真跟着学习', next: 'A42' }
     ],
+    ambient: ['warehouse_door'],
     voice: 'voice_A41',
     voiceText: '仓库里堆满麻袋，空气中弥漫着浓郁的咖啡生豆香气'
   },
@@ -486,6 +496,7 @@ export const storyData = {
     choices: [
       { text: '“原来有这么多学问”', next: 'A43' }
     ],
+    ambient: ['warehouse_echo'],
     voice: 'voice_A42',
     voiceText: '学着她挑豆子，她凑近检查时头发几乎碰到你的手'
   },
@@ -496,6 +507,7 @@ export const storyData = {
     choices: [
       { text: '继续学习其他知识', next: 'A44' }
     ],
+    ambient: ['bean_crackle'],
     voice: 'voice_A43',
     voiceText: '看着咖啡豆在滚筒里翻滚变色，从青草香变成焦糖香'
   },
@@ -506,6 +518,7 @@ export const storyData = {
     choices: [
       { text: '“您说得对”', next: 'A45' }
     ],
+    ambient: ['lunch_cafeteria'],
     voice: 'voice_A44',
     voiceText: '学习判断牛奶新鲜度，在员工食堂听老板讲二十年经历'
   },
@@ -516,6 +529,7 @@ export const storyData = {
     choices: [
       { text: '下午继续帮忙', next: 'A46' }
     ],
+    ambient: ['box_lifting'],
     voice: 'voice_A45',
     voiceText: '一趟趟搬运物料，虽然累但踏实，和办公室工作完全不同'
   },
@@ -526,6 +540,7 @@ export const storyData = {
     choices: [
       { text: '“我也想做自己喜欢的事”', next: 'A47' }
     ],
+    ambient: ['evening_traffic'],
     voice: 'voice_A46',
     voiceText: '回程路上夕阳把天空染成橘红色，车里放着轻柔的音乐'
   },
@@ -536,6 +551,7 @@ export const storyData = {
     choices: [
       { text: '“终于搬完了”', next: 'A48' }
     ],
+    ambient: ['door_lock_turn'],
     voice: 'voice_A47',
     voiceText: '最后一件搬完时天已黑，靠墙擦汗，相视而笑'
   },
@@ -546,6 +562,7 @@ export const storyData = {
     choices: [
       { text: '“今天谢谢你带我一起去”', next: 'A49' }
     ],
+    ambient: ['night_footsteps'],
     voice: 'voice_A48',
     voiceText: '步行去面馆，路灯把影子拉得很长，距离不远不近'
   },
@@ -556,6 +573,7 @@ export const storyData = {
     choices: [
       { text: '“我也觉得这里像家”', next: 'A50' }
     ],
+    ambient: ['noodle_slurp'],
     voice: 'voice_A49',
     voiceText: '面馆热气升腾，她说你来之后店里好像不太一样了'
   },
@@ -566,6 +584,7 @@ export const storyData = {
     choices: [
       { text: '送她回咖啡馆', next: 'A51' }
     ],
+    ambient: ['chopstick_clink'],
     voice: 'voice_A50',
     voiceText: '聊电影、音乐、店名来历，距离在一点点拉近'
   },
@@ -576,6 +595,7 @@ export const storyData = {
     choices: [
       { text: '回家的路上思绪万千', next: 'A52' }
     ],
+    ambient: ['apartment_stairs', 'key_turn_upstairs'],
     voice: 'voice_A51',
     voiceText: '在店门口道别，看着她上楼，二楼的灯亮了'
   },
