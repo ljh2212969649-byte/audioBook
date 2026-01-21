@@ -256,7 +256,7 @@ export default {
       }
     },
     
-    // 实时更新（滑块拖动时）
+    // 实时更新（滑块拖动时）- 只更新音频，不保存到localStorage
     async updateSettingRealtime(key, value) {
       // 更新本地状态
       this.localSettings[key] = value
@@ -266,12 +266,12 @@ export default {
         const volumeType = this.getVolumeType(key)
         const volumeValue = parseInt(value) / 100 // 转换为 0-1 范围
         
-        console.log(`实时更新音频: ${volumeType} = ${volumeValue}`)
+        console.log(`实时更新音频（不保存）: ${volumeType} = ${volumeValue}`)
         
         // 确保音频系统已初始化
         await this.ensureAudioInitialized()
         
-        // 更新音频模块（实时生效）
+        // 更新音频模块（实时生效，不触发保存）
         await this.updateVolume({
           type: volumeType,
           volume: volumeValue

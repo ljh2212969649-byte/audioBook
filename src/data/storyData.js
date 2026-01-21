@@ -97,8 +97,8 @@ export const storyData = {
       { text: '就这样坐着，什么都不想', next: 'A9' }
     ],
     image: require('@/assets/images/A8.png'),
-    audio: 'cafe_window_seat',
-    ambient: ['cup_on_wood_table', 'snow_window'],
+    audio: '',
+    ambient: ['cup_on_wood_table'],
     voice: 'voice_A8',
     voiceText: '靠窗坐下，双手抱住温热的杯子，看窗外雪花在路灯下缓缓飘落'
   },

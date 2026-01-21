@@ -536,6 +536,8 @@ export default {
         // 场景切换时停止当前播放的语音
         this.stopAllVoices();
         this.isPlayingVoice = false;
+        // 场景切换时停止当前环境音效
+        this.$store.dispatch('audio/stopAllAmbient');
         // 场景切换时播放当前场景的环境音
         this.$nextTick(() => {
           this.playSceneAudio(this.currentScene);

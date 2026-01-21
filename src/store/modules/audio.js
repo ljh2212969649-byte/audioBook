@@ -35,17 +35,12 @@ const actions = {
     try {
       // 检查是否已初始化
       if (state.isInitialized) {
-        console.log('🔊 音频系统已初始化，跳过重复初始化')
         return
       }
-      
-      console.log('🔧 开始初始化音频系统...')
 
       const audioManager = new VueAudioManager()
-      console.log('🎵 VueAudioManager实例已创建:', audioManager)
 
       await audioManager.initialize()
-      console.log('✅ VueAudioManager初始化完成')
 
       commit('SET_AUDIO_MANAGER', audioManager)
       commit('SET_INITIALIZED', true)
@@ -54,7 +49,7 @@ const actions = {
       const syncVolumeToSettings = (type, volume) => {
         const settingsMap = {
           'master': 'masterVolume',
-          'music': 'musicVolume', // 添加music映射
+          'music': 'musicVolume',
           'sfx': 'sfxVolume',
           'voice': 'voiceVolume'
         }
@@ -66,23 +61,10 @@ const actions = {
             key: settingsKey,
             value: settingsValue
           }, { root: true })
-          console.log(`🔄 音频变化实时同步到设置: ${settingsKey} = ${settingsValue}`)
         }
       }
 
       audioManager.onVolumeChange(syncVolumeToSettings)
-
-      // 不设置默认音量，而是从游戏设置中获取当前音量
-      console.log('🔊 音频系统初始化完成，准备从游戏设置获取音量...')
-
-      console.log('✅ 音频系统初始化完成')
-
-      // 验证初始化结果
-      if (audioManager && typeof audioManager.setVolume === 'function') {
-        console.log('✅ 音频管理器方法验证通过')
-      } else {
-        console.error('❌ 音频管理器方法验证失败')
-      }
 
     } catch (error) {
       console.error('❌ 音频系统初始化失败:', error)
@@ -149,6 +131,25 @@ const actions = {
   async playSceneAudio({ state, dispatch }, scene) {
     if (state.audioManager) {
       await state.audioManager.playSceneAudio(scene)
+      
+      // 播放环境音效
+      if (scene.ambient) {
+        // 检查是否有ambientLoop参数，默认不循环
+        const options = scene.ambientLoop ? { loop: scene.ambientLoop } : {}
+        await state.audioManager.playAmbient(scene.ambient, options)
+      }
+    }
+  },
+
+  async playAmbient({ state }, ambientKeys) {
+    if (state.audioManager) {
+      await state.audioManager.playAmbient(ambientKeys)
+    }
+  },
+
+  stopAllAmbient({ state }) {
+    if (state.audioManager) {
+      state.audioManager.stopAllAmbient()
     }
   },
 
@@ -168,14 +169,13 @@ const actions = {
 
   // 修复的updateVolume action，确保与音频管理器同步
   updateVolume({ state, commit, dispatch }, { type, volume }) {
-    console.log(`实时更新音频: ${type} = ${volume}`)
-
     // 确保音量值在 0-1 范围内
     const normalizedVolume = Math.max(0, Math.min(1, volume))
 
-    // 立即更新音频管理器
-    if (state.audioManager && typeof state.audioManager.setVolume === 'function') {
-      state.audioManager.setVolume(type, normalizedVolume)
+    // 直接设置gainNode的值，不触发回调（避免循环）
+    if (state.audioManager && state.audioManager.gainNodes && state.audioManager.gainNodes[type]) {
+      state.audioManager.gainNodes[type].gain.value = normalizedVolume
+      state.audioManager.volumes[type] = normalizedVolume
     }
 
     // 更新本地状态
@@ -193,7 +193,6 @@ const actions = {
     const settingsKey = settingsMap[type]
     if (settingsKey) {
       const settingsValue = Math.round(normalizedVolume * 100)
-      console.log(`同步到设置: ${settingsKey} = ${settingsValue}`)
 
       // 直接更新设置模块，但不触发保存（避免循环）
       commit('settings/SET_GAME_SETTINGS', {
