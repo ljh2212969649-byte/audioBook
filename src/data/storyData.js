@@ -286,6 +286,7 @@ export const storyData = {
     choices: [
       { text: '回家准备下午的工作', next: 'A24' }
     ],
+    image: require('@/assets/images/A23.png'),
     ambient: ['quick_footsteps'],
     voice: 'voice_A23',
     voiceText: '离开咖啡馆时脚步轻快，这是失业后第一次有明确要去的地方'
@@ -297,6 +298,7 @@ export const storyData = {
     choices: [
       { text: '听她讲解工作内容', next: 'A25' }
     ],
+    image: require('@/assets/images/A24.png'),
     ambient: ['closet_rustle'],
     voice: 'voice_A24',
     voiceText: '翻出干净衣服，快速吃完午饭，提前半小时到了咖啡馆门口'
@@ -308,6 +310,7 @@ export const storyData = {
     choices: [
       { text: '“我先做什么？”', next: 'A26' }
     ],
+    image: require('@/assets/images/A25.png'),
     audio: '',
     ambient: [],
     voice: 'voice_A25',
@@ -320,6 +323,7 @@ export const storyData = {
     choices: [
       { text: '继续练习收拾工作', next: 'A27' }
     ],
+    image: require('@/assets/images/A26.png'),
     ambient: ['table_wipe'],
     voice: 'voice_A26',
     voiceText: '第一次收拾桌子，动作有点笨拙，但擦得很认真很仔细'
@@ -331,6 +335,7 @@ export const storyData = {
     choices: [
       { text: '尝试帮忙点单', next: 'A28' }
     ],
+    image: require('@/assets/images/A27.png'),
     ambient: ['cup_washing', 'clean_glass_clink'],
     voice: 'voice_A27',
     voiceText: '重复收拾、清洗、擦拭，简单的工作有种特别的疗愈感'
@@ -342,6 +347,7 @@ export const storyData = {
     choices: [
       { text: '继续帮忙', next: 'A29' }
     ],
+    image: require('@/assets/images/A28.png'),
     ambient: ['customer_greeting'],
     voice: 'voice_A28',
     voiceText: '鼓起勇气帮忙点单，把单子报给她时，感觉和这里有了连接'
@@ -353,6 +359,7 @@ export const storyData = {
     choices: [
       { text: '继续工作到晚上', next: 'A30' }
     ],
+    image: require('@/assets/images/A29.png'),
     audio: '',
     ambient: [],
     voice: 'voice_A29',
@@ -365,6 +372,7 @@ export const storyData = {
     choices: [
       { text: '“几点打烊？”', next: 'A31' }
     ],
+    image: require('@/assets/images/A30.png'),
     ambient: ['tired_sigh', 'water_pour'],
     voice: 'voice_A30',
     voiceText: '站了六个多小时腿很酸，但心里是满的，没有焦虑钻进来'
@@ -376,6 +384,7 @@ export const storyData = {
     choices: [
       { text: '“来，我准时到”', next: 'A32' }
     ],
+    image: require('@/assets/images/A31.png'),
     ambient: ['cash_drawer_open'],
     voice: 'voice_A31',
     voiceText: '一起做收尾工作，拖把在地板上划过，留下湿润的痕迹'
@@ -387,6 +396,7 @@ export const storyData = {
     choices: [
       { text: '第二天继续工作', next: 'A33' }
     ],
+    image: require('@/assets/images/A32.png'),
     ambient: ['envelope_handover'],
     voice: 'voice_A32',
     voiceText: '接过工资信封，握在手里有实在的重量，这是失业后第一笔收入'
