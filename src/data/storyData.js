@@ -595,7 +595,7 @@ export const storyData = {
     choices: [
       { text: '回家的路上思绪万千', next: 'A52' }
     ],
-    ambient: ['apartment_stairs', 'key_turn_upstairs'],
+    ambient: ['apartment_stairs'],
     voice: 'voice_A51',
     voiceText: '在店门口道别，看着她上楼，二楼的灯亮了'
   },
@@ -606,6 +606,7 @@ export const storyData = {
     choices: [
       { text: '第二天继续工作', next: 'A53' }
     ],
+    ambient: ['night_walk_contemplation'],
     voice: 'voice_A52',
     voiceText: '回家的路上走得很慢，拿出信封，下个月房租有着落了'
   },
@@ -616,6 +617,7 @@ export const storyData = {
     choices: [
       { text: '“先从磨豆开始吗？”', next: 'A54' }
     ],
+    ambient: ['new_bean_bag_open'],
     voice: 'voice_A53',
     voiceText: '新豆子到了，清新的柑橘香扑鼻，她要教你手冲咖啡'
   },
@@ -626,6 +628,7 @@ export const storyData = {
     choices: [
       { text: '“好神奇”', next: 'A55' }
     ],
+    ambient: ['hand_grinder_turn'],
     voice: 'voice_A54',
     voiceText: '看着她专注地冲咖啡，滤杯里的咖啡粉像小火山一样鼓起来'
   },
@@ -636,6 +639,7 @@ export const storyData = {
     choices: [
       { text: '“味道好丰富”', next: 'A56' }
     ],
+    ambient: ['first_sip_taste'],
     voice: 'voice_A55',
     voiceText: '尝到她冲的耶加雪菲，明亮的酸味和柑橘茉莉花香'
   },
@@ -646,6 +650,7 @@ export const storyData = {
     choices: [
       { text: '“好像差了点”', next: 'A57' }
     ],
+    ambient: ['nervous_hand_pour'],
     voice: 'voice_A56',
     voiceText: '第一次手冲，手有点抖，水流不稳，但完成了'
   },
@@ -656,6 +661,7 @@ export const storyData = {
     choices: [
       { text: '继续练习', next: 'A58' }
     ],
+    ambient: ['first_sip_taste'],
     voice: 'voice_A57',
     voiceText: '用便宜豆子练习，一壶接一壶，味道一点点进步'
   },
@@ -666,6 +672,7 @@ export const storyData = {
     choices: [
       { text: '“当然愿意”', next: 'A59' }
     ],
+    ambient: ['sink_water'],
     voice: 'voice_A58',
     voiceText: '清洗器具时她邀请你帮忙周末的手冲体验活动'
   },
@@ -676,6 +683,7 @@ export const storyData = {
     choices: [
       { text: '“我是不是该回去了？”', next: 'A60' }
     ],
+    ambient: ['late_night_practice'],
     voice: 'voice_A59',
     voiceText: '晚上继续练习手冲，她在角落看书，偶尔抬头看你'
   },
@@ -686,6 +694,7 @@ export const storyData = {
     choices: [
       { text: '回家后继续思考未来', next: 'A61' }
     ],
+    ambient: ['car_keys'],
     voice: 'voice_A60',
     voiceText: '十点才离开，在路口分开，回头看见二楼亮起的灯'
   },
@@ -696,6 +705,7 @@ export const storyData = {
     choices: [
       { text: '认真准备活动方案', next: 'A62' }
     ],
+    ambient: ['keyboard_typing'],
     voice: 'voice_A61',
     voiceText: '凌晨在电脑前写活动方案，为在意的地方做策划'
   },
@@ -706,6 +716,7 @@ export const storyData = {
     choices: [
       { text: '“那我们按这个来准备？”', next: 'A63' }
     ],
+    ambient: ['paper_handover'],
     voice: 'voice_A62',
     voiceText: '把打印好的方案交给她，紧张地等待评价'
   },
@@ -716,6 +727,7 @@ export const storyData = {
     choices: [
       { text: '继续准备活动', next: 'A64' }
     ],
+    ambient: ['pen_on_paper'],
     voice: 'voice_A63',
     voiceText: '一起修改方案，第一次有了平等的工作讨论'
   },
@@ -726,6 +738,7 @@ export const storyData = {
     choices: [
       { text: '活动当天', next: 'A65' }
     ],
+    ambient: ['office_printer'],
     voice: 'voice_A64',
     voiceText: '制作宣传海报，发活动预告，几个老顾客表示有兴趣'
   },
@@ -736,6 +749,7 @@ export const storyData = {
     choices: [
       { text: '活动顺利进行', next: 'A66' }
     ],
+    ambient: ['lunch_cafeteria'],
     voice: 'voice_A65',
     voiceText: '活动当天来了十二位客人，小小的咖啡馆坐满了'
   },
@@ -746,6 +760,7 @@ export const storyData = {
     choices: [
       { text: '“我们做到了”', next: 'A67' }
     ],
+    ambient: ['tired_sigh'],
     voice: 'voice_A66',
     voiceText: '客人体验手冲，做得不好但很开心，留下感谢纸条'
   },
@@ -756,6 +771,7 @@ export const storyData = {
     choices: [
       { text: '“我可以吗？”', next: 'A68' }
     ],
+    ambient: ['envelope_handover'],
     voice: 'voice_A67',
     voiceText: '活动成功，收到额外奖金，她让你负责每周三的体验课'
   },
@@ -766,6 +782,7 @@ export const storyData = {
     choices: [
       { text: '继续在咖啡馆工作', next: 'A69' }
     ],
+    ambient: ['student_questions'],
     voice: 'voice_A68',
     voiceText: '开始负责周三手冲课，教陌生人做咖啡，也听他们聊天'
   },
@@ -776,6 +793,7 @@ export const storyData = {
     choices: [
       { text: '陷入思考', next: 'A70' }
     ],
+    ambient: ['spring_birds_window'],
     voice: 'voice_A69',
     voiceText: '两个月过去，春天来了，开始思考是否该找正式工作'
   },
@@ -786,6 +804,7 @@ export const storyData = {
     choices: [
       { text: '“我需要时间想想”', next: 'A71' }
     ],
+    ambient: ['machine_wipe_pause'],
     voice: 'voice_A70',
     voiceText: '问她是否适合一直做咖啡，她认真说可以教你更多'
   },
@@ -796,6 +815,7 @@ export const storyData = {
     choices: [
       { text: '第二天继续工作', next: 'A72' }
     ],
+    ambient: ['phone_screen_tap'],
     voice: 'voice_A71',
     voiceText: '失眠搜索咖啡师职业发展，看到很多成功和失败的故事'
   },
@@ -806,6 +826,7 @@ export const storyData = {
     choices: [
       { text: '继续未完的工作', next: 'A73' }
     ],
+    ambient: ['morning_espresso'],
     voice: 'voice_A72',
     voiceText: '顶黑眼圈去咖啡馆，她说即使你离开她也理解'
   },
@@ -815,6 +836,7 @@ export const storyData = {
     choices: [
       { text: '再练一会儿吧', next: 'A74' }
     ],
+    ambient: ['milk_jug_fill'],
     voice: 'voice_A73',
     voiceText: '拉花从糊成一团到勉强成形的树叶，拍下每一次进步'
   },
@@ -825,6 +847,7 @@ export const storyData = {
     choices: [
       { text: '我今天真的做成了', next: 'A75' }
     ],
+    ambient: ['nervous_hand_pour'],
     voice: 'voice_A74',
     voiceText: '第一次独立带课紧张到手心冒汗，结束后她说讲得很好'
   },
@@ -835,6 +858,7 @@ export const storyData = {
     choices: [
       { text: '她这话是什么意思呢', next: 'A76' }
     ],
+    ambient: ['late_night_practice'],
     voice: 'voice_A75',
     voiceText: '深夜一起在店里，她看爱情小说，聊现实中要先找到自己'
   },
@@ -845,6 +869,7 @@ export const storyData = {
     choices: [
       { text: '该怎么办呢', next: 'A77' }
     ],
+    ambient: ['phone_vibration'],
     voice: 'voice_A76',
     voiceText: '收到前同事介绍的外地工作，待遇不错但要离开这座城市'
   },
@@ -855,6 +880,7 @@ export const storyData = {
     choices: [
       { text: '是走是留，该决定了', next: 'A78' }
     ],
+    ambient: ['rainy_afternoon_silence'],
     voice: 'voice_A77',
     voiceText: '下雨天一起整理库存，她说如果你走了会想念你这个帮手'
   },
