@@ -70,7 +70,7 @@ router.beforeEach(async (to, from, next) => {
     if (to.meta.requiresAudio) {
       const audioState = store.state.audio
       if (!audioState.isInitialized) {
-        console.log('路由切换时初始化音频系统')
+        // 路由切换时初始化音频系统
         await store.dispatch('audio/initialize')
       }
     }
@@ -81,7 +81,7 @@ router.beforeEach(async (to, from, next) => {
       
       // 如果在主页且游戏已开始，自动跳转到游戏页面
       if (to.name === 'Home' && gameState.currentScreen === 'game' && gameState.currentSceneId) {
-        console.log('检测到游戏已开始，自动跳转到游戏页面')
+        // 检测到游戏已开始，自动跳转到游戏页面
         next('/game')
         return
       }
@@ -89,7 +89,7 @@ router.beforeEach(async (to, from, next) => {
       // 如果在游戏页面但游戏未开始，重定向到主页
       if (to.name === 'Game') {
         if (!gameState.currentSceneId || gameState.currentScreen !== 'game') {
-          console.log('没有游戏状态，重定向到主页')
+          // 没有游戏状态，重定向到主页
           next('/')
           return
         }
@@ -112,7 +112,7 @@ router.afterEach((to, from) => {
   // 页面切换时的动画处理
   if (to.name !== from.name) {
     // 可以在这里添加页面切换动画
-    console.log(`页面切换: ${from.name} -> ${to.name}`)
+    // 页面切换: ${from.name} -> ${to.name}
   }
 })
 

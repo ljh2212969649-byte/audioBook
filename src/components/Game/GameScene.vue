@@ -8,6 +8,7 @@
         :alt="currentScene.title"
         class="scene-image"
         @load="onImageLoad"
+        loading="lazy"
       />
 
       <div class="image-overlay">
@@ -218,7 +219,6 @@ export default {
         sfxVolume: settings.sfxVolume ?? 70,
         voiceVolume: settings.voiceVolume ?? 100,
         voiceEnabled: settings.voiceEnabled ?? true,
-        autoPlay: settings.autoPlay ?? true,
         showHints: settings.showHints ?? true,
         saveProgress: settings.saveProgress ?? true,
         textSpeed: settings.textSpeed ?? 3,
@@ -247,14 +247,14 @@ export default {
     ...mapActions("audio", ["updateVolume", "playVoice", "stopAllVoices", "playSceneAudio"]),
 
     checkAudioSystemStatus() {
-      console.log("🔍 检查音频系统状态...");
-      console.log("音频模块状态:", {
+      this.$log("🔍 检查音频系统状态...");
+      this.$log("音频模块状态:", {
         isInitialized: this.$store.getters["audio/isInitialized"],
         volumes: this.$store.getters["audio/volumes"],
         audioManager: this.$store.getters["audio/audioManager"],
       });
 
-      console.log("设置模块状态:", {
+      this.$log("设置模块状态:", {
         masterVolume: this.settings?.masterVolume,
         sfxVolume: this.settings?.sfxVolume,
         voiceVolume: this.settings?.voiceVolume,
@@ -342,7 +342,7 @@ export default {
     typewriterText() {
       // 清除之前的定时器
       if (this.typewriterTimer) {
-        cancelAnimationFrame(this.typewriterTimer);
+        clearTimeout(this.typewriterTimer);
         this.typewriterTimer = null;
       }
 
@@ -366,24 +366,19 @@ export default {
 
       const speed = speedMap[this.settings.textSpeed] || speedMap[3];
 
-      // 使用 requestAnimationFrame 优化打字机效果
-      let lastTime = 0;
-      const typewriterLoop = (timestamp) => {
-        if (!lastTime || timestamp - lastTime >= speed) {
-          if (index < fullText.length) {
-            this.displayedTextLength++;
-            index++;
-            lastTime = timestamp;
-          } else {
-            // 文本显示完成
-            this.typewriterTimer = null;
-            return;
-          }
+      // 使用 setTimeout 优化打字机效果（减少CPU占用）
+      const typewriterLoop = () => {
+        if (index < fullText.length) {
+          this.displayedTextLength++;
+          index++;
+          this.typewriterTimer = setTimeout(typewriterLoop, speed);
+        } else {
+          // 文本显示完成
+          this.typewriterTimer = null;
         }
-        this.typewriterTimer = requestAnimationFrame(typewriterLoop);
       };
 
-      this.typewriterTimer = requestAnimationFrame(typewriterLoop);
+      this.typewriterTimer = setTimeout(typewriterLoop, speed);
     },
 
     async revealText() {
@@ -397,7 +392,7 @@ export default {
       } else {
         if (this.settings.voiceEnabled && this.currentScene?.voiceText) {
           const voiceKey = this.getVoiceKeyForScene();
-          console.log('🎤 开始播放语音:', voiceKey);
+          this.$log('🎤 开始播放语音:', voiceKey);
           this.playVoice({ key: voiceKey });
           this.isPlayingVoice = true;
         }
@@ -469,9 +464,9 @@ export default {
     autoSave() {
       try {
         this.saveGame();
-        console.log("✅ 自动保存成功");
+        this.$log("✅ 自动保存成功");
       } catch (error) {
-        console.error("自动保存失败:", error);
+          this.$error("自动保存失败:", error);
       }
     },
 
@@ -481,7 +476,7 @@ export default {
     },
 
     backToMenu() {
-      console.log("🏠 返回首页...");
+      this.$log("🏠 返回首页...");
       this.$store.dispatch("audio/cleanup");
       this.$store.dispatch("game/backToMenu");
       this.$router.push("/");
@@ -507,9 +502,9 @@ export default {
 
     // 自动播放语音
     playVoiceAutomatically() {
-      if (this.settings.autoPlay && this.settings.voiceEnabled && this.currentScene?.voiceText) {
+      if (this.settings.voiceEnabled && this.currentScene?.voiceText) {
         const voiceKey = this.getVoiceKeyForScene();
-        console.log('🎤 自动播放语音:', voiceKey);
+        this.$log('🎤 自动播放语音:', voiceKey);
         this.playVoice({ key: voiceKey });
         this.isPlayingVoice = true;
       }
@@ -523,7 +518,7 @@ export default {
     // 用户交互处理（针对移动端音频自动播放限制）
     onUserInteraction() {
       if (!this.audioUnlocked) {
-        console.log('🔓 用户首次交互，尝试解锁音频上下文...');
+        this.$log('🔓 用户首次交互，尝试解锁音频上下文...');
         this.$store.dispatch('audio/unlockAudioContext');
         this.audioUnlocked = true;
       }
@@ -536,8 +531,16 @@ export default {
         // 场景切换时停止当前播放的语音
         this.stopAllVoices();
         this.isPlayingVoice = false;
+        
+        // 停止打字机效果
+        if (this.typewriterTimer) {
+          clearTimeout(this.typewriterTimer);
+          this.typewriterTimer = null;
+        }
+        
         // 场景切换时停止当前环境音效
         this.$store.dispatch('audio/stopAllAmbient');
+        
         // 场景切换时播放当前场景的环境音
         this.$nextTick(() => {
           this.playSceneAudio(this.currentScene);
@@ -547,7 +550,7 @@ export default {
         });
       }
     },
-  },
+},
 
   mounted() {
     this.checkAudioSystemStatus();
@@ -557,9 +560,19 @@ export default {
   },
 
   beforeUnmount() {
+    // 停止所有音频
     if (this.isPlayingVoice) {
       this.stopAllVoices();
     }
+    
+    // 停止打字机效果
+    if (this.typewriterTimer) {
+      clearTimeout(this.typewriterTimer);
+      this.typewriterTimer = null;
+    }
+    
+    // 清理音频资源
+    this.$store.dispatch('audio/cleanup');
   },
 };
 </script>

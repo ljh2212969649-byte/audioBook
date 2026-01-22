@@ -19,8 +19,8 @@ export const storyData = {
       { text: '继续往前走，走到走不动为止', next: 'A3' }
     ],
     image: require('@/assets/images/A2.png'),
-    audio: 'urban_night_walk',
-    ambient: ['shop_window_lights'],
+    audio: 'shop_window_lights',
+    ambient: ['urban_night_walk'],
     voice: 'voice_A2',
     voiceText: '湿滑的人行道倒映着橱窗灯光，你在玻璃上看见自己疲惫的影子'
   },
@@ -32,8 +32,8 @@ export const storyData = {
       { text: '朝灯光走去', next: 'A4' }
     ],
     image: require('@/assets/images/A3.png'),
-    audio: 'urban_night_walk',
-    ambient: ['shop_window_lights'],
+    audio: 'shop_window_lights',
+    ambient: ['urban_night_walk'],
     voice: 'voice_A3',
     voiceText: '机械地迈步，路过便利店、公交站、宠物店，一切都与你无关'
   },
@@ -249,7 +249,7 @@ export const storyData = {
       { text: '“我叫林澈”', next: 'A21' }
     ],
     image: require('@/assets/images/A20.png'),
-    audio: 'morning_sunlight_music',
+    // audio: 'morning_sunlight_music',
     ambient: ['slow_coffee_sip'],
     voice: 'voice_A20',
     voiceText: '慢慢喝完一杯咖啡，什么都不想，直到她走过来问你的名字'
@@ -299,7 +299,7 @@ export const storyData = {
       { text: '听她讲解工作内容', next: 'A25' }
     ],
     image: require('@/assets/images/A24.png'),
-    ambient: ['closet_rustle'],
+    ambient: [],
     voice: 'voice_A24',
     voiceText: '翻出干净衣服，快速吃完午饭，提前半小时到了咖啡馆门口'
   },

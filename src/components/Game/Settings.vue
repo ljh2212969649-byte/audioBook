@@ -88,23 +88,11 @@
           <label class="checkbox-label">
             <input
               type="checkbox"
-              v-model="settings.voiceEnabled"
-              @change="updateSetting('voiceEnabled', $event.target.checked)"
+              :checked="settings.voiceEnabled"
+              @change="saveSetting('voiceEnabled', $event.target.checked)"
               class="checkbox"
             />
             启用语音
-          </label>
-        </div>
-        
-        <div class="setting-item">
-          <label class="checkbox-label">
-            <input
-              type="checkbox"
-              v-model="settings.autoPlay"
-              @change="updateSetting('autoPlay', $event.target.checked)"
-              class="checkbox"
-            />
-            自动播放语音
           </label>
         </div>
       </div>
@@ -129,8 +117,8 @@
           <label class="checkbox-label">
             <input
               type="checkbox"
-              v-model="settings.saveProgress"
-              @change="updateSetting('saveProgress', $event.target.checked)"
+              :checked="settings.saveProgress"
+              @change="saveSetting('saveProgress', $event.target.checked)"
               class="checkbox"
             />
             自动保存进度
@@ -248,7 +236,7 @@ export default {
         // 检查音频系统是否已初始化
         const isInitialized = this.$store.getters['audio/isInitialized']
         if (!isInitialized) {
-          console.log('🔧 在设置页面初始化音频系统...')
+          this.$log('🔧 在设置页面初始化音频系统...')
           await this.initialize()
         }
       } catch (error) {
@@ -266,7 +254,7 @@ export default {
         const volumeType = this.getVolumeType(key)
         const volumeValue = parseInt(value) / 100 // 转换为 0-1 范围
         
-        console.log(`实时更新音频（不保存）: ${volumeType} = ${volumeValue}`)
+        this.$log(`实时更新音频（不保存）: ${volumeType} = ${volumeValue}`)
         
         // 确保音频系统已初始化
         await this.ensureAudioInitialized()
@@ -363,7 +351,6 @@ export default {
           sfxVolume: 70,
           voiceVolume: 100,
           voiceEnabled: true,
-          autoPlay: true,
           showHints: true,
           saveProgress: true,
           textSpeed: 3

@@ -1,4 +1,5 @@
 import soundFiles from '@/data/soundFiles'
+import logger from './logger'
 
 class VueAudioManager {
   constructor() {
@@ -45,7 +46,7 @@ class VueAudioManager {
       
       this.isInitialized = true
     } catch (error) {
-      console.error('音频系统初始化失败:', error)
+      logger.error('音频系统初始化失败:', error)
       throw error
     }
   }
@@ -74,7 +75,7 @@ class VueAudioManager {
         await this.audioContext.resume()
         return true
       } catch (error) {
-        console.error('❌ 解锁AudioContext失败:', error)
+        logger.error('❌ 解锁AudioContext失败:', error)
         return false
       }
     }
@@ -88,7 +89,7 @@ class VueAudioManager {
     
     const filePath = this.soundFiles[key]
     if (!filePath) {
-      console.error(`❌ 音频文件不存在: ${key}`)
+      logger.error(`❌ 音频文件不存在: ${key}`)
       return null
     }
     
@@ -101,7 +102,7 @@ class VueAudioManager {
       
       return audioBuffer
     } catch (error) {
-      console.error(`❌ 音频加载失败: ${key}`, error)
+      logger.error(`❌ 音频加载失败: ${key}`, error)
       return null
     }
   }
@@ -138,9 +139,15 @@ class VueAudioManager {
       try {
         source.stop()
       } catch (error) {
-        console.warn('⚠️ 停止音频源时出错:', error.message)
+        logger.warn('⚠️ 停止音频源时出错:', error.message)
       }
       this.activeSources.delete(source)
+      
+      // 清理进度更新interval
+      if (this.progressIntervals && this.progressIntervals.has(source)) {
+        clearInterval(this.progressIntervals.get(source))
+        this.progressIntervals.delete(source)
+      }
     }
   }
   
@@ -192,29 +199,37 @@ class VueAudioManager {
         }
       })
       
-      if (onProgress && buffer.duration) {
-        const startTime = this.audioContext.currentTime
-        const duration = buffer.duration
-        
-        const updateProgress = () => {
-          if (source.playbackState === 'finished') {
-            return
-          }
+          // 进度更新（可选）- 使用setInterval减少CPU占用
+        if (onProgress) {
+          const duration = buffer.duration
+          const startTime = this.audioContext.currentTime
+          const updateInterval = 100 // 每100ms更新一次
           
-          const elapsed = this.audioContext.currentTime - startTime
-          const progress = Math.min((elapsed / duration) * 100, 100)
-          if (onProgress) onProgress(progress)
+          const progressInterval = setInterval(() => {
+            if (source.playbackState === 'finished') {
+              clearInterval(progressInterval)
+              return
+            }
+            
+            const elapsed = this.audioContext.currentTime - startTime
+            const progress = Math.min((elapsed / duration) * 100, 100)
+            if (onProgress) onProgress(progress)
+            
+            if (progress >= 100) {
+              clearInterval(progressInterval)
+            }
+          }, updateInterval)
           
-          if (progress < 100) {
-            requestAnimationFrame(updateProgress)
+          // 保存interval ID以便清理
+          if (this.progressIntervals) {
+            this.progressIntervals.set(source, progressInterval)
+          } else {
+            this.progressIntervals = new Map([[source, progressInterval]])
           }
         }
-        
-        requestAnimationFrame(updateProgress)
-      }
       
     } catch (error) {
-      console.error('❌ 播放语音失败:', error)
+      logger.error('❌ 播放语音失败:', error)
       this.isVoicePlaying = false
       this.processPendingQueue()
     }
@@ -392,7 +407,7 @@ class VueAudioManager {
       }
       
       playMusicLoop()
-      console.log('▶️ 恢复背景音乐')
+      logger.log('▶️ 恢复背景音乐')
     }
   }
   

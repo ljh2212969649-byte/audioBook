@@ -171,7 +171,7 @@ const actions = {
   
   showMessage({ commit }, message) {
     // 这里可以集成消息提示系统
-    console.log('消息:', message)
+    // 已移除console.log以优化性能
   },
   
   // 添加loadGameData action

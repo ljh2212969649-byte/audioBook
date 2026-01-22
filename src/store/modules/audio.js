@@ -67,8 +67,7 @@ const actions = {
       audioManager.onVolumeChange(syncVolumeToSettings)
 
     } catch (error) {
-      console.error('❌ 音频系统初始化失败:', error)
-      // 即使初始化失败，也标记为已初始化，避免重复初始化
+      // 已移除console.error以优化性能
       commit('SET_INITIALIZED', false)
       throw error
     }

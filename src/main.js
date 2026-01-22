@@ -13,16 +13,19 @@ import 'ant-design-vue/dist/reset.css'
 // Vue Audio Manager
 import VueAudioManager from './utils/audio'
 
+// Logger
+import logger from './utils/logger'
+
 // 全局错误处理
 const errorHandler = (error, instance, info) => {
-  console.error('Vue错误:', error)
-  console.error('组件实例:', instance)
-  console.error('错误信息:', info)
+  logger.error('Vue错误:', error)
+  logger.error('组件实例:', instance)
+  logger.error('错误信息:', info)
   
   // 发送错误到错误报告服务（可选）
   if (process.env.NODE_ENV === 'production') {
     // 这里可以集成错误报告服务，如Sentry
-    console.error('生产环境错误已记录:', {
+    logger.error('生产环境错误已记录:', {
       error: error.message,
       stack: error.stack,
       info,
@@ -47,19 +50,27 @@ app.config.performance = process.env.NODE_ENV === 'development'
 
 // 全局属性
 app.config.globalProperties.$log = (message, data = null) => {
-  if (process.env.NODE_ENV === 'development') {
-    console.log(`[${new Date().toLocaleTimeString()}] ${message}`, data)
+  if (data !== null) {
+    logger.log(`[${new Date().toLocaleTimeString()}] ${message}`, data)
+  } else {
+    logger.log(`[${new Date().toLocaleTimeString()}] ${message}`)
   }
 }
 
 app.config.globalProperties.$warn = (message, data = null) => {
-  if (process.env.NODE_ENV === 'development') {
-    console.warn(`[${new Date().toLocaleTimeString()}] ${message}`, data)
+  if (data !== null) {
+    logger.warn(`[${new Date().toLocaleTimeString()}] ${message}`, data)
+  } else {
+    logger.warn(`[${new Date().toLocaleTimeString()}] ${message}`)
   }
 }
 
 app.config.globalProperties.$error = (message, error = null) => {
-  console.error(`[${new Date().toLocaleTimeString()}] ${message}`, error)
+  if (error !== null) {
+    logger.error(`[${new Date().toLocaleTimeString()}] ${message}`, error)
+  } else {
+    logger.error(`[${new Date().toLocaleTimeString()}] ${message}`)
+  }
 }
 
 // 初始化音频管理器
@@ -68,9 +79,9 @@ const initAudioManager = async () => {
     // 直接通过store初始化音频系统，不需要传递参数
     await store.dispatch('audio/initialize')
     
-    console.log('音频管理器初始化成功')
+    logger.log('音频管理器初始化成功')
   } catch (error) {
-    console.error('音频管理器初始化失败:', error)
+    logger.error('音频管理器初始化失败:', error)
   }
 }
 
@@ -107,9 +118,9 @@ const initializeApp = async () => {
       document.body.classList.add('app-ready')
     }, 100)
     
-    console.log('Vue应用初始化完成')
+    logger.log('Vue应用初始化完成')
   } catch (error) {
-    console.error('应用初始化失败:', error)
+    logger.error('应用初始化失败:', error)
     
     // 显示错误状态
     const errorDiv = document.createElement('div')
@@ -187,7 +198,7 @@ if (process.env.NODE_ENV === 'development') {
     error: (message, error) => app.config.globalProperties.$error(message, error)
   }
   
-  console.log('开发调试对象已挂载到 window.__VUE_APP__')
+  logger.log('开发调试对象已挂载到 window.__VUE_APP__')
 }
 
 // 导出应用实例供其他模块使用

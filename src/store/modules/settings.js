@@ -6,7 +6,6 @@ const state = () => ({
     sfxVolume: 70,
     voiceVolume: 100,
     voiceEnabled: true,
-    autoPlay: true,
     // 游戏相关设置
     showHints: true,
     saveProgress: true,
@@ -38,10 +37,6 @@ const mutations = {
 
   SET_VOICEENABLED(state, enabled) {
     state.gameSettings.voiceEnabled = enabled
-  },
-
-  SET_AUTOPLAY(state, enabled) {
-    state.gameSettings.autoPlay = enabled
   },
 
   // 游戏设置
@@ -83,7 +78,7 @@ const actions = {
 
         // 批量更新音频音量
         if (Object.keys(volumes).length > 0) {
-          console.log('加载设置时同步音频:', volumes)
+          // 加载设置时同步音频
           await dispatch('audio/setVolumes', volumes, { root: true })
         }
       }
@@ -125,7 +120,7 @@ const actions = {
     const normalizedKey = keyMapping[key] || key
     const mutationName = `SET_${normalizedKey.toUpperCase()}`
 
-    console.log(`更新设置: ${key} = ${value} -> mutation: ${mutationName}`)
+    // 更新设置: ${key} = ${value} -> mutation: ${mutationName}
 
     commit(mutationName, value)
     dispatch('saveSettings')
@@ -139,7 +134,6 @@ const getters = {
   sfxVolume: (state) => state.gameSettings.sfxVolume,
   voiceVolume: (state) => state.gameSettings.voiceVolume,
   voiceEnabled: (state) => state.gameSettings.voiceEnabled,
-  autoPlay: (state) => state.gameSettings.autoPlay,
   // 游戏相关
   showHints: (state) => state.gameSettings.showHints,
   saveProgress: (state) => state.gameSettings.saveProgress,
