@@ -1233,7 +1233,7 @@ export const storyData = {
     choices: [
       { text: '有些话，还是再等等吧', next: 'A107' }
     ],
-    ambient: ['car_ride_home', 'traffic_light_pause'],
+    ambient: ['car_ride_home'],
     voice: 'voice_A106',
     voiceText: '回程车上聊童年梦想，她说咖啡比花永恒，你话未说完绿灯亮了'
   },
@@ -1244,7 +1244,7 @@ export const storyData = {
     choices: [
       { text: '她说“有你在”', next: 'A108' }
     ],
-    ambient: ['exam_result_email', 'celebratory_toast'],
+    ambient: ['celebratory_toast'],
     voice: 'voice_A107',
     voiceText: '品鉴师考试通过，几个品牌联系她，她说不想离开因为有你在'
   },
@@ -1255,7 +1255,7 @@ export const storyData = {
     choices: [
       { text: '我要变得更好，才能配得上她的信任', next: 'A109' }
     ],
-    ambient: ['future_planning_late', 'apartment_stairs_parting'],
+    ambient: ['night_sounds'],
     voice: 'voice_A108',
     voiceText: '那晚聊到很晚，她说遇见你是最幸运的事，你差点脱口而出'
   },
@@ -1266,7 +1266,7 @@ export const storyData = {
     choices: [
       { text: '希望这条路再长一点', next: 'A110' }
     ],
-    ambient: ['busy_shop_bustle', 'late_night_walk_home'],
+    ambient: ['busy_shop_bustle'],
     voice: 'voice_A109',
     voiceText: '春天新品爆满，没招到合适帮手，更忙但也更多时间在一起'
   },
@@ -1277,7 +1277,7 @@ export const storyData = {
     choices: [
       { text: '因为我想保护好“拾光”', next: 'A111' }
     ],
-    ambient: ['bookstore_negotiation', 'contract_sign_pen'],
+    ambient: ['pen_on_paper'],
     voice: 'voice_A110',
     voiceText: '签下书店咖啡角合作，第一次走出店面，谈判时你很有说服力'
   },
@@ -1288,6 +1288,7 @@ export const storyData = {
     choices: [
       { text: '她冒着雨来给我送伞', next: 'A112' }
     ],
+    ambient: ['rainy_afternoon_silence'],
     voice: 'voice_A111',
     voiceText: '下雨天她在书店出现送伞，肩膀湿了一边，说是刚好路过'
   },
@@ -1298,6 +1299,7 @@ export const storyData = {
     choices: [
       { text: '要是每天都能这样该多好', next: 'A113' }
     ],
+    ambient: ['shared_umbrella_walk'],
     voice: 'voice_A112',
     voiceText: '合撑一把伞走回去，距离很近能闻到头发香味，希望雨别停'
   },
@@ -1308,6 +1310,7 @@ export const storyData = {
     choices: [
       { text: '快了，就快了', next: 'A114' }
     ],
+    ambient: [],
     voice: 'voice_A113',
     voiceText: '雨夜后更自然亲密，王奶奶说就差一层窗户纸了，你们都在等'
   },
@@ -1318,6 +1321,7 @@ export const storyData = {
     choices: [
       { text: '真想一直这样保护她', next: 'A115' }
     ],
+    ambient: ['keyboard_typing'],
     voice: 'voice_A114',
     voiceText: '准备咖啡节忙到凌晨，在工作室沙发睡着，月光下她靠着你肩'
   },
@@ -1328,6 +1332,7 @@ export const storyData = {
     choices: [
       { text: '我们是搭档啊', next: 'A116' }
     ],
+    ambient: ['busy_shop_bustle'],
     voice: 'voice_A115',
     voiceText: '咖啡节展位受欢迎，评委留下名片邀请参加全国比赛'
   },
@@ -1338,6 +1343,7 @@ export const storyData = {
     choices: [
       { text: '这样的时光真难得', next: 'A117' }
     ],
+    ambient: ['boat_oar_dip'],
     voice: 'voice_A116',
     voiceText: '给自己放一天假去湖边划船，漂在湖心，只是两个普通年轻人'
   },
@@ -1348,6 +1354,7 @@ export const storyData = {
     choices: [
       { text: '再等等，等到上岸的时候', next: 'A118' }
     ],
+    ambient: ['boat_rock_gentle'],
     voice: 'voice_A117',
     voiceText: '在湖上说如果没有开咖啡馆会怎样，她说你来后才有家的感觉'
   },
@@ -1358,6 +1365,7 @@ export const storyData = {
     choices: [
       { text: '她累的时候，总想照顾她', next: 'A119' }
     ],
+    ambient: ['air_conditioner_sound'],
     voice: 'voice_A118',
     voiceText: '看第二家店位置到深夜，她揉眼睛你递温水，想照顾她的疲惫'
   },
@@ -1368,6 +1376,7 @@ export const storyData = {
     choices: [
       { text: '能帮到别人，真好', next: 'A120' }
     ],
+    ambient: [],
     voice: 'voice_A119',
     voiceText: '为失业人员提供免费咖啡培训，看着他们像看到当初的自己'
   },
@@ -1378,6 +1387,7 @@ export const storyData = {
     choices: [
       { text: '客人们都误会了', next: 'A121' }
     ],
+    ambient: ['sounds_of_autumn'],
     voice: 'voice_A120',
     voiceText: '秋天留言墙贴满客人幸福，粉红便利贴说老板老板娘很默契'
   },
@@ -1388,6 +1398,7 @@ export const storyData = {
     choices: [
       { text: '等初雪吧，那是我们相遇的日子', next: 'A122' }
     ],
+    ambient: ['late_night_sleep'],
     voice: 'voice_A121',
     voiceText: '失眠翻看照片相册，存满一年点滴，决定在初雪那天告白'
   },
@@ -1397,6 +1408,7 @@ export const storyData = {
     choices: [
       { text: '我也是因为他们想到了自己', next: 'A123' }
     ],
+    ambient: [],
     voice: 'voice_A122',
     voiceText: '公益课程结业，学员说找到了新方向，就像当初的你一样'
   },
@@ -1407,6 +1419,7 @@ export const storyData = {
     choices: [
       { text: '能遇到她，是我最大的幸运', next: 'A124' }
     ],
+    ambient: [],
     voice: 'voice_A123',
     voiceText: '她说当初让你兼职是冒险，但看到了可能性，证明眼光不错'
   },
@@ -1417,6 +1430,7 @@ export const storyData = {
     choices: [
       { text: '她是在夸我吗', next: 'A125' }
     ],
+    ambient: ['pen_on_paper'],
     voice: 'voice_A124',
     voiceText: '设计四周年纪念徽章，她说你名字好听，现在觉得人如其名'
   },
@@ -1427,8 +1441,9 @@ export const storyData = {
     choices: [
       { text: '开心就好', next: 'A126' }
     ],
-    voice: 'voice_A125',
-    voiceText: '周年庆从早忙到晚，老客人送来礼物，小雨悄悄说你们般配'
+    ambient: ['assistant_teasing'],
+    // voice: 'voice_A125',
+    // voiceText: '周年庆从早忙到晚，老客人送来礼物，小雨悄悄说你们般配'
   },
 
   A126: {
@@ -1437,6 +1452,7 @@ export const storyData = {
     choices: [
       { text: '初雪的日子越来越近了', next: 'A127' }
     ],
+    ambient: ['post_party_cleanup'],
     voice: 'voice_A126',
     voiceText: '打烊后一起打扫，她说店里一半是你的功劳，你想说更多'
   },
@@ -1447,6 +1463,7 @@ export const storyData = {
     choices: [
       { text: '她会不会答应呢', next: 'A128' }
     ],
+    ambient: ['gift_box_prep'],
     voice: 'voice_A127',
     voiceText: '悄悄准备初雪礼物：照片相册和白色满天星，既期待又紧张'
   },
@@ -1457,6 +1474,7 @@ export const storyData = {
     choices: [
       { text: '如果能一直这样走下去就好了', next: 'A129' }
     ],
+    ambient: ['cold_wind_walk'],
     voice: 'voice_A128',
     voiceText: '超市采购回来路上寒风刺骨，你自然走到外侧为她挡风'
   },
@@ -1467,8 +1485,9 @@ export const storyData = {
     choices: [
       { text: '连小雨都看出来了', next: 'A130' }
     ],
-    voice: 'voice_A129',
-    voiceText: '在工作室对镜子练习告白被小雨撞见，她说全店都看出来了'
+    ambient: ['assistant_encouragement'],
+    // voice: 'voice_A129',
+    // voiceText: '在工作室对镜子练习告白被小雨撞见，她说全店都看出来了'
   },
 
   A130: {
@@ -1477,6 +1496,7 @@ export const storyData = {
     choices: [
       { text: '雪，快下吧', next: 'A131' }
     ],
+    ambient: ['pen_on_paper'],
     voice: 'voice_A130',
     voiceText: '初雪前一天都心神不宁，她说如果下雪就早点打烊，你点头'
   },
@@ -1487,6 +1507,7 @@ export const storyData = {
     choices: [
       { text: '把准备好的礼物拿出来', next: 'A132' }
     ],
+    ambient: ['snow_outside_room'],
     voice: 'voice_A131',
     voiceText: '下午三点第一片雪花飘落，店里只剩你们，你知道时候到了'
   },
@@ -1497,6 +1518,7 @@ export const storyData = {
     choices: [
       { text: '等待她的反应', next: 'A133' }
     ],
+    ambient: ['photo_album_open'],
     voice: 'voice_A132',
     voiceText: '从柜子拿出相册和花束，翻开第一页是雪夜里的拾光招牌'
   },
@@ -1507,6 +1529,7 @@ export const storyData = {
     choices: [
       { text: '苏婉，我喜欢你', next: 'A134' }
     ],
+    audio:'告白前一刻',
     voice: 'voice_A133',
     voiceText: '她一页页翻看相册，手指轻抚照片，肩膀微微颤抖'
   },
@@ -1517,8 +1540,10 @@ export const storyData = {
     choices: [
       { text: '所以，你愿意和我在一起吗', next: 'A135' }
     ],
-    voice: 'voice_A134',
-    voiceText: '终于说出藏在心里多年多的话，每个字都清晰而坚定'
+    audio:'告白前一刻'
+    // ambient: ['heartfelt_words', 'quiet_listening'],
+    // voice: 'voice_A134',
+    // voiceText: '终于说出藏在心里多年多的话，每个字都清晰而坚定'
   },
 
   A135: {
@@ -1527,8 +1552,10 @@ export const storyData = {
     choices: [
       { text: '新的开始', next: 'A136' }
     ],
-    voice: 'voice_A135',
-    voiceText: '她说她也喜欢你，只是不敢说，手紧紧握在一起温暖传递'
+    audio:'告白前一刻'
+    //  ambient: ['happy_tears', 'hand_clasp'],
+    // voice: 'voice_A135',
+    // voiceText: '她说她也喜欢你，只是不敢说，手紧紧握在一起温暖传递'
   },
 
   A136: {
@@ -1537,6 +1564,7 @@ export const storyData = {
     choices: [
       { text: '送她上楼', next: 'A137' }
     ],
+    ambient: ['snow_outside_room'],
     voice: 'voice_A136',
     voiceText: '雪夜坐在窗边握着手，煮了热巧克力，拉出完美心形拉花'
   },
@@ -1547,6 +1575,7 @@ export const storyData = {
     choices: [
       { text: '第二天', next: 'A138' }
     ],
+    ambient: ['apartment_stairs'],
     voice: 'voice_A137',
     voiceText: '在楼梯口第一次正式拥抱，她说谢谢你来，你说谢谢你在'
   },
@@ -1557,6 +1586,7 @@ export const storyData = {
     choices: [
       { text: '爱情让一切都变得美好', next: 'A139' }
     ],
+    ambient: ['winter_morning_ambience'],
     voice: 'voice_A138',
     voiceText: '第二天阳光很好，在店里相视而笑，小雨会心说心情很好'
   },
@@ -1567,6 +1597,7 @@ export const storyData = {
     choices: [
       { text: '我们的故事还在继续', next: 'A140' }
     ],
+    ambient: ['spring_morning_ambience'],
     voice: 'voice_A139',
     voiceText: '春天规划第二家店，一起跑建材市场，王奶奶说天生一对'
   },
@@ -1577,6 +1608,7 @@ export const storyData = {
     choices: [
       { text: '我也很高兴', next: 'A141' }
     ],
+    ambient: ['coffee_farm_walk', 'mountain_cabin_night'],
     voice: 'voice_A140',
     voiceText: '夏天去云南咖啡庄园旅行，手牵手走在咖啡树下看星空'
   },
