@@ -707,6 +707,7 @@ export const storyData = {
     choices: [
       { text: '“当然愿意”', next: 'A59' }
     ],
+    image: require('@/assets/images/A58.png'),
     ambient: ['sink_water'],
     voice: 'voice_A58',
     voiceText: '清洗器具时她邀请你帮忙周末的手冲体验活动'
@@ -718,6 +719,7 @@ export const storyData = {
     choices: [
       { text: '“我是不是该回去了？”', next: 'A60' }
     ],
+    image: require('@/assets/images/A59.png'),
     ambient: ['late_night_practice'],
     voice: 'voice_A59',
     voiceText: '晚上继续练习手冲，她在角落看书，偶尔抬头看你'
@@ -729,6 +731,7 @@ export const storyData = {
     choices: [
       { text: '回家后继续思考未来', next: 'A61' }
     ],
+    image: require('@/assets/images/A60.png'),
     ambient: ['car_keys'],
     voice: 'voice_A60',
     voiceText: '十点才离开，在路口分开，回头看见二楼亮起的灯'
@@ -740,6 +743,7 @@ export const storyData = {
     choices: [
       { text: '认真准备活动方案', next: 'A62' }
     ],
+    image: require('@/assets/images/A61.png'),
     ambient: ['keyboard_typing'],
     voice: 'voice_A61',
     voiceText: '凌晨在电脑前写活动方案，为在意的地方做策划'
@@ -751,6 +755,7 @@ export const storyData = {
     choices: [
       { text: '“那我们按这个来准备？”', next: 'A63' }
     ],
+    image: require('@/assets/images/A62.png'),
     ambient: ['paper_handover'],
     voice: 'voice_A62',
     voiceText: '把打印好的方案交给她，紧张地等待评价'
@@ -762,6 +767,7 @@ export const storyData = {
     choices: [
       { text: '继续准备活动', next: 'A64' }
     ],
+    image: require('@/assets/images/A63.png'),
     ambient: ['pen_on_paper'],
     voice: 'voice_A63',
     voiceText: '一起修改方案，第一次有了平等的工作讨论'
@@ -773,6 +779,7 @@ export const storyData = {
     choices: [
       { text: '活动当天', next: 'A65' }
     ],
+    image: require('@/assets/images/A64.png'),
     ambient: ['office_printer'],
     voice: 'voice_A64',
     voiceText: '制作宣传海报，发活动预告，几个老顾客表示有兴趣'
@@ -784,6 +791,7 @@ export const storyData = {
     choices: [
       { text: '活动顺利进行', next: 'A66' }
     ],
+    image: require('@/assets/images/A65.png'),
     ambient: ['lunch_cafeteria'],
     voice: 'voice_A65',
     voiceText: '活动当天来了十二位客人，小小的咖啡馆坐满了'
@@ -795,6 +803,7 @@ export const storyData = {
     choices: [
       { text: '“我们做到了”', next: 'A67' }
     ],
+    image: require('@/assets/images/A66.png'),
     ambient: ['tired_sigh'],
     voice: 'voice_A66',
     voiceText: '客人体验手冲，做得不好但很开心，留下感谢纸条'
@@ -806,6 +815,7 @@ export const storyData = {
     choices: [
       { text: '“我可以吗？”', next: 'A68' }
     ],
+    image: require('@/assets/images/A67.png'),
     ambient: ['envelope_handover'],
     voice: 'voice_A67',
     voiceText: '活动成功，收到额外奖金，她让你负责每周三的体验课'
@@ -817,6 +827,7 @@ export const storyData = {
     choices: [
       { text: '继续在咖啡馆工作', next: 'A69' }
     ],
+    image: require('@/assets/images/A68.png'),
     ambient: ['student_questions'],
     voice: 'voice_A68',
     voiceText: '开始负责周三手冲课，教陌生人做咖啡，也听他们聊天'
@@ -828,6 +839,7 @@ export const storyData = {
     choices: [
       { text: '陷入思考', next: 'A70' }
     ],
+    image: require('@/assets/images/A69.png'),
     ambient: ['spring_birds_window'],
     voice: 'voice_A69',
     voiceText: '两个月过去，春天来了，开始思考是否该找正式工作'
@@ -839,6 +851,7 @@ export const storyData = {
     choices: [
       { text: '“我需要时间想想”', next: 'A71' }
     ],
+    image: require('@/assets/images/A70.png'),
     ambient: ['machine_wipe_pause'],
     voice: 'voice_A70',
     voiceText: '问她是否适合一直做咖啡，她认真说可以教你更多'
@@ -850,6 +863,7 @@ export const storyData = {
     choices: [
       { text: '第二天继续工作', next: 'A72' }
     ],
+    image: require('@/assets/images/A71.png'),
     ambient: ['phone_screen_tap'],
     voice: 'voice_A71',
     voiceText: '失眠搜索咖啡师职业发展，看到很多成功和失败的故事'
@@ -861,6 +875,7 @@ export const storyData = {
     choices: [
       { text: '继续未完的工作', next: 'A73' }
     ],
+    image: require('@/assets/images/A72.png'),
     ambient: ['morning_espresso'],
     voice: 'voice_A72',
     voiceText: '顶黑眼圈去咖啡馆，她说即使你离开她也理解'
@@ -871,6 +886,7 @@ export const storyData = {
     choices: [
       { text: '再练一会儿吧', next: 'A74' }
     ],
+    image: require('@/assets/images/A73.png'),
     ambient: ['milk_jug_fill'],
     voice: 'voice_A73',
     voiceText: '拉花从糊成一团到勉强成形的树叶，拍下每一次进步'
@@ -882,6 +898,7 @@ export const storyData = {
     choices: [
       { text: '我今天真的做成了', next: 'A75' }
     ],
+    image: require('@/assets/images/A74.png'),
     ambient: ['nervous_hand_pour'],
     voice: 'voice_A74',
     voiceText: '第一次独立带课紧张到手心冒汗，结束后她说讲得很好'
@@ -893,6 +910,7 @@ export const storyData = {
     choices: [
       { text: '她这话是什么意思呢', next: 'A76' }
     ],
+    image: require('@/assets/images/A75.png'),
     ambient: ['late_night_practice'],
     voice: 'voice_A75',
     voiceText: '深夜一起在店里，她看爱情小说，聊现实中要先找到自己'
@@ -904,6 +922,7 @@ export const storyData = {
     choices: [
       { text: '该怎么办呢', next: 'A77' }
     ],
+    image: require('@/assets/images/A76.png'),
     ambient: ['phone_vibration'],
     voice: 'voice_A76',
     voiceText: '收到前同事介绍的外地工作，待遇不错但要离开这座城市'
@@ -915,6 +934,7 @@ export const storyData = {
     choices: [
       { text: '是走是留，该决定了', next: 'A78' }
     ],
+    image: require('@/assets/images/A77.png'),
     ambient: ['rainy_afternoon_silence'],
     voice: 'voice_A77',
     voiceText: '下雨天一起整理库存，她说如果你走了会想念你这个帮手'
@@ -926,6 +946,7 @@ export const storyData = {
     choices: [
       { text: '那就留下来吧', next: 'A79' }
     ],
+    image: require('@/assets/images/A78.png'),
     ambient: ['rainy_afternoon_silence'],
     voice: 'voice_A78',
     voiceText: '最终推掉工作，去咖啡馆告诉她你想留下来继续做咖啡'
@@ -937,6 +958,7 @@ export const storyData = {
     choices: [
       { text: '这样的默契真好', next: 'A80' }
     ],
+    image: require('@/assets/images/A79.png'),
     ambient: [],
     voice: 'voice_A79',
     voiceText: '开始参与更多店务，一起面对挑剔客人，默契维护彼此'
@@ -948,6 +970,7 @@ export const storyData = {
     choices: [
       { text: '希望明年还能一起庆祝', next: 'A81' }
     ],
+    image: require('@/assets/images/A80.png'),
     ambient: ['anniversary_moment'],
     voice: 'voice_A80',
     voiceText: '深夜打烊后才发现是开店三周年，用剩蛋糕点了根蜡烛'
@@ -959,6 +982,7 @@ export const storyData = {
     choices: [
       { text: '我们确实越来越默契了', next: 'A82' }
     ],
+    image: require('@/assets/images/A81.png'),
     ambient: ['book_shelf_organize'],
     voice: 'voice_A81',
     voiceText: '开始注意彼此的细节习惯，熟客开玩笑说像夫妻店'
@@ -970,6 +994,7 @@ export const storyData = {
     choices: [
       { text: '又是选择，真难', next: 'A83' }
     ],
+    image: require('@/assets/images/A82.png'),
     ambient: ['city_walk_contemplation'],
     voice: 'voice_A82',
     voiceText: '收到本地餐饮集团offer，做精品咖啡线，不需要离开'
@@ -981,6 +1006,7 @@ export const storyData = {
     choices: [
       { text: '我想要的是...', next: 'A84' }
     ],
+    image: require('@/assets/images/A83.png'),
     ambient: ['table_wipe'],
     voice: 'voice_A83',
     voiceText: '打烊后告诉她offer的事，她问你是否想清楚要什么'
@@ -992,6 +1018,7 @@ export const storyData = {
     choices: [
       { text: '答案已经在我心里', next: 'A85' }
     ],
+    image: require('@/assets/images/A84.png'),
     ambient: ['pen_on_paper'],
     voice: 'voice_A84',
     voiceText: '失眠列清单对比利弊，凌晨三点看着城市零星灯火'
@@ -1003,6 +1030,7 @@ export const storyData = {
     choices: [
       { text: '她会接受吗', next: 'A86' }
     ],
+    image: require('@/assets/images/A85.png'),
     ambient: [],
     voice: 'voice_A85',
     voiceText: '拿着厚厚的计划书找她，说想正式成为“拾光”的合伙人'
@@ -1014,6 +1042,7 @@ export const storyData = {
     choices: [
       { text: '太好了，她同意了', next: 'A87' }
     ],
+    image: require('@/assets/images/A86.png'),
     ambient: [],
     voice: 'voice_A86',
     voiceText: '她花很长时间看完计划书，眼睛湿润说写得很好但风险很大'
@@ -1025,6 +1054,7 @@ export const storyData = {
     choices: [
       { text: '碰到她手的时候，心跳得好快', next: 'A88' }
     ],
+    image: require('@/assets/images/A87.png'),
     ambient: ['studio_construction'],
     voice: 'voice_A87',
     voiceText: '签了合伙协议，开始改造二楼工作室，常常忙到深夜'
@@ -1036,6 +1066,7 @@ export const storyData = {
     choices: [
       { text: '其实...我挺在意的', next: 'A89' }
     ],
+    image: require('@/assets/images/A88.png'),
     ambient: [],
     voice: 'voice_A88',
     voiceText: '工作室开放日，老奶奶拉着她的手说小林这小伙子不错'
@@ -1047,6 +1078,7 @@ export const storyData = {
     choices: [
       { text: '她懂我的感受', next: 'A90' }
     ],
+    image: require('@/assets/images/A89.png'),
     ambient: [],
     voice: 'voice_A89',
     voiceText: '成为合伙人后生活交集更多，开始分享更多个人故事'
@@ -1058,6 +1090,7 @@ export const storyData = {
     choices: [
       { text: '和她一起面对挑战', next: 'A91' }
     ],
+    image: require('@/assets/images/A90.png'),
     ambient: ['coffee_book_pages'],
     voice: 'voice_A90',
     voiceText: '对面开了连锁咖啡馆，生意受影响，连夜讨论对策'
@@ -1069,6 +1102,7 @@ export const storyData = {
     choices: [
       { text: '她需要人照顾', next: 'A92' }
     ],
+    image: require('@/assets/images/A91.png'),
     ambient: ['sick_doorbell'],
     voice: 'voice_A91',
     voiceText: '她病倒了，你去楼上公寓看她，发现家里简单得让人心疼'
@@ -1080,6 +1114,7 @@ export const storyData = {
     choices: [
       { text: '我想守护的，包括她', next: 'A93' }
     ],
+    image: require('@/assets/images/A92.png'),
     ambient: ['soup_cooking', 'medicine_bottle'],
     voice: 'voice_A92',
     voiceText: '在她公寓照顾一整天，煮粥买药，她说你变得比以前坚定'
@@ -1091,6 +1126,7 @@ export const storyData = {
     choices: [
       { text: '最美好的两个人...', next: 'A94' }
     ],
+    image: require('@/assets/images/A93.png'),
     ambient: ['smartphone_camera_shutter'],
     voice: 'voice_A93',
     voiceText: '康复后关系微妙变化，客人拍照说这是最温暖的两个人'
