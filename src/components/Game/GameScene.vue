@@ -733,7 +733,7 @@ export default {
   padding: 30px 40px;
   border-radius: 15px;
   border: 2px solid var(--border-color);
-  backdrop-filter: blur(15px);
+  backdrop-filter: blur(5px);
   max-height: 40vh;
   overflow-y: auto;
   overflow-x: hidden;
