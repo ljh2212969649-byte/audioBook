@@ -1138,6 +1138,7 @@ export const storyData = {
     choices: [
       { text: '又是初雪', next: 'A95' }
     ],
+    image: require('@/assets/images/A94.png'),
     ambient: ['wind_snow'],
     voice: 'voice_A94',
     voiceText: '算账发现营收好转，并肩看窗外飘起今年初雪'
@@ -1149,6 +1150,7 @@ export const storyData = {
     choices: [
       { text: '我会一直在', next: 'A96' }
     ],
+    image: require('@/assets/images/A95.png'),
     ambient: ['fireplace_crackle'],
     voice: 'voice_A95',
     voiceText: '初雪夜聊起去年相遇，她问你会不会一直在这里'
@@ -1160,6 +1162,7 @@ export const storyData = {
     choices: [
       { text: '希望明天快点来', next: 'A97' }
     ],
+    image: require('@/assets/images/A96.png'),
     ambient: ['snow_accumulate'],
     voice: 'voice_A96',
     voiceText: '你说会的，这是一个关于未来和共同事业的郑重承诺'
@@ -1171,6 +1174,7 @@ export const storyData = {
     choices: [
       { text: '她会怎么回答', next: 'A98' }
     ],
+    image: require('@/assets/images/A97.png'),
     ambient: ['media_interview'],
     voice: 'voice_A97',
     voiceText: '冬日读书会很成功，媒体来采访，记者问开店的初衷'
@@ -1182,6 +1186,7 @@ export const storyData = {
     choices: [
       { text: '再等等，等到我们都准备好的时候', next: 'A99' }
     ],
+    image: require('@/assets/images/A98.png'),
     ambient: [],
     voice: 'voice_A98',
     voiceText: '采访结束记者悄悄问你们是不是情侣，你说需要时间'
@@ -1193,6 +1198,7 @@ export const storyData = {
     choices: [
       { text: '明年，也许就是那个时机', next: 'A100' }
     ],
+    image: require('@/assets/images/A99.png'),
     ambient: ['wine_glass_clink'],
     voice: 'voice_A99',
     voiceText: '年底盘点有了稳定盈利，在工作室开红酒庆祝，微醺交心'
@@ -1203,6 +1209,7 @@ export const storyData = {
     choices: [
       { text: '这样和她一起过年，挺好的', next: 'A101' }
     ],
+    image: require('@/assets/images/A100.png'),
     ambient: ['spring_festival_firecracker'],
     voice: 'voice_A100',
     voiceText: '新年第一天都没回家，一起贴春联剪窗花，晒太阳喝茶'
@@ -1214,6 +1221,7 @@ export const storyData = {
     choices: [
       { text: '我是不是想太多了', next: 'A102' }
     ],
+    image: require('@/assets/images/A101.png'),
     ambient: ['tasting_class_bell'],
     voice: 'voice_A101',
     voiceText: '她每周去上品鉴师课，你独当一面打理店铺，开始担心她的未来'
@@ -1225,6 +1233,7 @@ export const storyData = {
     choices: [
       { text: '她的手好凉，应该很紧张吧', next: 'A103' }
     ],
+    image: require('@/assets/images/A102.png'),
     ambient: ['guided_deep_breathing'],
     voice: 'voice_A102',
     voiceText: '模拟考试当天她手在抖，你握住她的手说深呼吸，短暂触碰'
@@ -1236,6 +1245,7 @@ export const storyData = {
     choices: [
       { text: '想给你个惊喜', next: 'A104' }
     ],
+    image: require('@/assets/images/A103.png'),
     ambient: ['cup_washing'],
     voice: 'voice_A103',
     voiceText: '她考完试疲惫回来，你做了复杂的天鹅拉花给她惊喜'
@@ -1247,6 +1257,7 @@ export const storyData = {
     choices: [
       { text: '我会一直让你安心的', next: 'A105' }
     ],
+    image: require('@/assets/images/A104.png'),
     ambient: ['empty_cafe_confession'],
     voice: 'voice_A104',
     voiceText: '空店时她说出门时想到你在看店就很安心，心里暖暖的'
@@ -1258,6 +1269,7 @@ export const storyData = {
     choices: [
       { text: '她脸红的样子真可爱', next: 'A106' }
     ],
+    image: require('@/assets/images/A105.png'),
     ambient: ['camera_shutter_candid'],
     voice: 'voice_A105',
     voiceText: '春天去花市采购新品材料，阳光花瓣中她回头笑你拍照'
@@ -1269,6 +1281,7 @@ export const storyData = {
     choices: [
       { text: '有些话，还是再等等吧', next: 'A107' }
     ],
+    image: require('@/assets/images/A106.png'),
     ambient: ['car_ride_home'],
     voice: 'voice_A106',
     voiceText: '回程车上聊童年梦想，她说咖啡比花永恒，你话未说完绿灯亮了'
@@ -1280,6 +1293,7 @@ export const storyData = {
     choices: [
       { text: '她说“有你在”', next: 'A108' }
     ],
+    image: require('@/assets/images/A107.png'),
     ambient: ['celebratory_toast'],
     voice: 'voice_A107',
     voiceText: '品鉴师考试通过，几个品牌联系她，她说不想离开因为有你在'
@@ -1291,6 +1305,7 @@ export const storyData = {
     choices: [
       { text: '我要变得更好，才能配得上她的信任', next: 'A109' }
     ],
+    image: require('@/assets/images/A108.png'),
     ambient: ['night_sounds'],
     voice: 'voice_A108',
     voiceText: '那晚聊到很晚，她说遇见你是最幸运的事，你差点脱口而出'
@@ -1302,6 +1317,7 @@ export const storyData = {
     choices: [
       { text: '希望这条路再长一点', next: 'A110' }
     ],
+    image: require('@/assets/images/A109.png'),
     ambient: ['busy_shop_bustle'],
     voice: 'voice_A109',
     voiceText: '春天新品爆满，没招到合适帮手，更忙但也更多时间在一起'
@@ -1313,6 +1329,7 @@ export const storyData = {
     choices: [
       { text: '因为我想保护好“拾光”', next: 'A111' }
     ],
+    image: require('@/assets/images/A110.png'),
     ambient: ['pen_on_paper'],
     voice: 'voice_A110',
     voiceText: '签下书店咖啡角合作，第一次走出店面，谈判时你很有说服力'
@@ -1324,6 +1341,7 @@ export const storyData = {
     choices: [
       { text: '她冒着雨来给我送伞', next: 'A112' }
     ],
+    image: require('@/assets/images/A111.png'),
     ambient: ['rainy_afternoon_silence'],
     voice: 'voice_A111',
     voiceText: '下雨天她在书店出现送伞，肩膀湿了一边，说是刚好路过'
@@ -1335,6 +1353,7 @@ export const storyData = {
     choices: [
       { text: '要是每天都能这样该多好', next: 'A113' }
     ],
+    image: require('@/assets/images/A112.png'),
     ambient: ['shared_umbrella_walk'],
     voice: 'voice_A112',
     voiceText: '合撑一把伞走回去，距离很近能闻到头发香味，希望雨别停'
@@ -1346,6 +1365,7 @@ export const storyData = {
     choices: [
       { text: '快了，就快了', next: 'A114' }
     ],
+    image: require('@/assets/images/A113.png'),
     ambient: [],
     voice: 'voice_A113',
     voiceText: '雨夜后更自然亲密，王奶奶说就差一层窗户纸了，你们都在等'
@@ -1357,6 +1377,7 @@ export const storyData = {
     choices: [
       { text: '真想一直这样保护她', next: 'A115' }
     ],
+    image: require('@/assets/images/A114.png'),
     ambient: ['keyboard_typing'],
     voice: 'voice_A114',
     voiceText: '准备咖啡节忙到凌晨，在工作室沙发睡着，月光下她靠着你肩'
@@ -1368,6 +1389,7 @@ export const storyData = {
     choices: [
       { text: '我们是搭档啊', next: 'A116' }
     ],
+    image: require('@/assets/images/A115.png'),
     ambient: ['busy_shop_bustle'],
     voice: 'voice_A115',
     voiceText: '咖啡节展位受欢迎，评委留下名片邀请参加全国比赛'
@@ -1379,6 +1401,7 @@ export const storyData = {
     choices: [
       { text: '这样的时光真难得', next: 'A117' }
     ],
+    image: require('@/assets/images/A116.png'),
     ambient: ['boat_oar_dip'],
     voice: 'voice_A116',
     voiceText: '给自己放一天假去湖边划船，漂在湖心，只是两个普通年轻人'
@@ -1390,6 +1413,7 @@ export const storyData = {
     choices: [
       { text: '再等等，等到上岸的时候', next: 'A118' }
     ],
+    image: require('@/assets/images/A117.png'),
     ambient: ['boat_rock_gentle'],
     voice: 'voice_A117',
     voiceText: '在湖上说如果没有开咖啡馆会怎样，她说你来后才有家的感觉'
@@ -1401,6 +1425,7 @@ export const storyData = {
     choices: [
       { text: '她累的时候，总想照顾她', next: 'A119' }
     ],
+    image: require('@/assets/images/A118.png'),
     ambient: ['air_conditioner_sound'],
     voice: 'voice_A118',
     voiceText: '看第二家店位置到深夜，她揉眼睛你递温水，想照顾她的疲惫'
@@ -1565,7 +1590,7 @@ export const storyData = {
     choices: [
       { text: '苏婉，我喜欢你', next: 'A134' }
     ],
-    audio:'告白前一刻',
+    audio: '告白前一刻',
     voice: 'voice_A133',
     voiceText: '她一页页翻看相册，手指轻抚照片，肩膀微微颤抖'
   },
@@ -1576,7 +1601,7 @@ export const storyData = {
     choices: [
       { text: '所以，你愿意和我在一起吗', next: 'A135' }
     ],
-    audio:'告白前一刻'
+    audio: '告白前一刻'
     // ambient: ['heartfelt_words', 'quiet_listening'],
     // voice: 'voice_A134',
     // voiceText: '终于说出藏在心里多年多的话，每个字都清晰而坚定'
@@ -1588,7 +1613,7 @@ export const storyData = {
     choices: [
       { text: '新的开始', next: 'A136' }
     ],
-    audio:'告白前一刻'
+    audio: '告白前一刻'
     //  ambient: ['happy_tears', 'hand_clasp'],
     // voice: 'voice_A135',
     // voiceText: '她说她也喜欢你，只是不敢说，手紧紧握在一起温暖传递'
@@ -1644,7 +1669,7 @@ export const storyData = {
     choices: [
       { text: '我也很高兴', next: 'A141' }
     ],
-    ambient: ['coffee_farm_walk', 'mountain_cabin_night'],
+    ambient: ['summer_morning_ambience'],
     voice: 'voice_A140',
     voiceText: '夏天去云南咖啡庄园旅行，手牵手走在咖啡树下看星空'
   },
@@ -1655,6 +1680,7 @@ export const storyData = {
     choices: [
       { text: '这就是我想要的生活', next: 'A142' }
     ],
+    ambient: ['classic_train_rails'],
     voice: 'voice_A141',
     voiceText: '秋天一起回老家，父母很喜欢她，回程火车上靠在一起'
   },
@@ -1665,6 +1691,7 @@ export const storyData = {
     choices: [
       { text: '这比任何告白都动人', next: 'A143' }
     ],
+    ambient: ['home_dinner_cooking'],
     voice: 'voice_A142',
     voiceText: '又一年初雪在家庆祝，她拿出对戒，内圈刻着拾光和名字缩写'
   },
@@ -1675,6 +1702,8 @@ export const storyData = {
     choices: [
       { text: '永远在一起', next: 'A144' }
     ],
+    audio:'wedding_ceremony_music',
+    ambient: ['female_soft_sob'],
     voice: 'voice_A143',
     voiceText: '戴上对戒在灯光下闪微光，拥抱彼此，爱是并肩前行的勇气'
   },
@@ -1685,8 +1714,10 @@ export const storyData = {
     choices: [
       { text: '我愿意', next: 'A145' }
     ],
-    voice: 'voice_A144',
-    voiceText: '在拾光举办婚礼，墙上挂满这些年照片，交换磨损依旧的对戒'
+    audio: 'wedding_ceremony_music',
+    // ambient: ['cafe_wedding_cheer', 'vow_exchange'],
+    // voice: 'voice_A144',
+    // voiceText: '在拾光举办婚礼，墙上挂满这些年照片，交换磨损依旧的对戒'
   },
 
   A145: {
@@ -1695,7 +1726,9 @@ export const storyData = {
     choices: [
       { text: '【重新开始】', next: 'start' }
     ],
-    voice: 'voice_A145',
-    voiceText: '婚礼结束牵手回家，路过所有回忆地点，从雪夜拾光开始到执手一生'
+    audio: 'wedding_ceremony_music',
+    // ambient: ['city_night_ambience', 'distant_laughter_memory'],
+    // voice: 'voice_A145',
+    // voiceText: '婚礼结束牵手回家，路过所有回忆地点，从雪夜拾光开始到执手一生'
   }
 }
