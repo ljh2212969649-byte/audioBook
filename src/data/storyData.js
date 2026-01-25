@@ -1437,6 +1437,7 @@ export const storyData = {
     choices: [
       { text: '能帮到别人，真好', next: 'A120' }
     ],
+    image: require('@/assets/images/A119.png'),
     ambient: [],
     voice: 'voice_A119',
     voiceText: '为失业人员提供免费咖啡培训，看着他们像看到当初的自己'
@@ -1448,6 +1449,7 @@ export const storyData = {
     choices: [
       { text: '客人们都误会了', next: 'A121' }
     ],
+    image: require('@/assets/images/A120.png'),
     ambient: ['sounds_of_autumn'],
     voice: 'voice_A120',
     voiceText: '秋天留言墙贴满客人幸福，粉红便利贴说老板老板娘很默契'
@@ -1459,6 +1461,7 @@ export const storyData = {
     choices: [
       { text: '等初雪吧，那是我们相遇的日子', next: 'A122' }
     ],
+    image: require('@/assets/images/A121.png'),
     ambient: ['late_night_sleep'],
     voice: 'voice_A121',
     voiceText: '失眠翻看照片相册，存满一年点滴，决定在初雪那天告白'
@@ -1469,6 +1472,7 @@ export const storyData = {
     choices: [
       { text: '我也是因为他们想到了自己', next: 'A123' }
     ],
+    image: require('@/assets/images/A122.png'),
     ambient: [],
     voice: 'voice_A122',
     voiceText: '公益课程结业，学员说找到了新方向，就像当初的你一样'
@@ -1480,6 +1484,7 @@ export const storyData = {
     choices: [
       { text: '能遇到她，是我最大的幸运', next: 'A124' }
     ],
+    image: require('@/assets/images/A123.png'),
     ambient: [],
     voice: 'voice_A123',
     voiceText: '她说当初让你兼职是冒险，但看到了可能性，证明眼光不错'
@@ -1491,6 +1496,7 @@ export const storyData = {
     choices: [
       { text: '她是在夸我吗', next: 'A125' }
     ],
+    image: require('@/assets/images/A124.png'),
     ambient: ['pen_on_paper'],
     voice: 'voice_A124',
     voiceText: '设计四周年纪念徽章，她说你名字好听，现在觉得人如其名'
@@ -1502,6 +1508,7 @@ export const storyData = {
     choices: [
       { text: '开心就好', next: 'A126' }
     ],
+    image: require('@/assets/images/A125.png'),
     ambient: ['assistant_teasing'],
     // voice: 'voice_A125',
     // voiceText: '周年庆从早忙到晚，老客人送来礼物，小雨悄悄说你们般配'
@@ -1513,6 +1520,7 @@ export const storyData = {
     choices: [
       { text: '初雪的日子越来越近了', next: 'A127' }
     ],
+    image: require('@/assets/images/A126.png'),
     ambient: ['post_party_cleanup'],
     voice: 'voice_A126',
     voiceText: '打烊后一起打扫，她说店里一半是你的功劳，你想说更多'
@@ -1524,6 +1532,7 @@ export const storyData = {
     choices: [
       { text: '她会不会答应呢', next: 'A128' }
     ],
+    image: require('@/assets/images/A127.png'),
     ambient: ['gift_box_prep'],
     voice: 'voice_A127',
     voiceText: '悄悄准备初雪礼物：照片相册和白色满天星，既期待又紧张'
@@ -1535,6 +1544,7 @@ export const storyData = {
     choices: [
       { text: '如果能一直这样走下去就好了', next: 'A129' }
     ],
+    image: require('@/assets/images/A128.png'),
     ambient: ['cold_wind_walk'],
     voice: 'voice_A128',
     voiceText: '超市采购回来路上寒风刺骨，你自然走到外侧为她挡风'
@@ -1546,6 +1556,7 @@ export const storyData = {
     choices: [
       { text: '连小雨都看出来了', next: 'A130' }
     ],
+    image: require('@/assets/images/A129.png'),
     ambient: ['assistant_encouragement'],
     // voice: 'voice_A129',
     // voiceText: '在工作室对镜子练习告白被小雨撞见，她说全店都看出来了'
