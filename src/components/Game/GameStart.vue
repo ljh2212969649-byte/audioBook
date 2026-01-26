@@ -1,9 +1,35 @@
 <template>
   <div class="game-start">
+    <!-- 欢迎弹窗 -->
+    <div v-if="showWelcomeModal" class="modal-overlay welcome-overlay" @click="closeWelcomeModal">
+      <div class="modal-content welcome-content" @click.stop>
+        <div class="welcome-header">
+          <div class="welcome-icon">✨</div>
+          <h3>感谢你打开这个故事</h3>
+        </div>
+        <div class="welcome-body">
+          <p>这里面的每一个字句、每一段声音，都像在深夜精心打磨的星星。</p>
+          <p>为了能让这样的星星继续被点亮，为它找到真正的归宿——如果你喜欢这个故事，有个小小的不情之请：</p>
+          <p class="highlight-text">请不要分享这个链接。真正的魔法，值得在最初的地方被完整地遇见。</p>
+          <p>请你，也邀请未来的朋友们，移步到我的官方小站支持它。在那里，你会获得最新的更新、完整的体验以及与我交流的机会。</p>
+          <p>你的每一次直接支持，都是我继续创作下一个世界的全部动力。</p>
+          <p class="tip-text">💡 提示：在完整体验完前请尽量不要清除浏览器数据，这会导致您的进度丢失</p>
+        </div>
+        <div class="welcome-footer">
+          <label class="checkbox-label">
+            <input type="checkbox" v-model="dontShowAgain" />
+            <span class="checkmark"></span>
+            不再显示此提示
+          </label>
+          <button @click="closeWelcomeModal" class="confirm-btn welcome-confirm-btn">我知道了</button>
+        </div>
+      </div>
+    </div>
+
     <div class="start-container">
       <div class="start-header">
         <h1 class="start-title">拾光咖啡馆</h1>
-        <p class="start-subtitle">完整互动故事</p>
+        <p class="start-subtitle"></p>
         <div class="title-decoration">
           <div class="coffee-cup">☕</div>
           <div class="time-symbol">🕛</div>
@@ -27,10 +53,10 @@
         <button @click="showCredits = true" class="secondary-btn">制作人员</button>
         <button @click="showSettings = true" class="secondary-btn">设置</button>
         <!-- 管理员入口 -->
-        <button @click="showAdminModal = true" class="secondary-btn" style="opacity: 0.7;">
+        <!-- <button @click="showAdminModal = true" class="secondary-btn" style="opacity: 0.7;">
           <span class="btn-icon">🔧</span>
           管理员入口
-        </button>
+        </button> -->
       </div>
     </div>
 
@@ -59,10 +85,10 @@
       <div class="modal-content" @click.stop>
         <h3>制作人员</h3>
         <div class="credits-content">
-          <p><strong>策划 & 编程:</strong> 拾光咖啡馆开发团队</p>
-          <p><strong>美术设计:</strong> AI生成图像</p>
-          <p><strong>音效制作:</strong> 开源音频库</p>
-          <p><strong>特别鸣谢:</strong> Vue.js 社区</p>
+          <p><strong>策划 & 编程:</strong> 翎雪、AI</p>
+          <p><strong>美术设计:</strong> 翎雪、AI</p>
+          <p><strong>音效制作:</strong> 翎雪、AI、开源音频库</p>
+          <p><strong>问题 & 建议:</strong> 2212969649@qq.com</p>
         </div>
         <button @click="showCredits = false" class="close-btn">关闭</button>
       </div>
@@ -108,6 +134,8 @@ export default {
       showCredits: false,
       showSettings: false,
       showAdminModal: false,
+      showWelcomeModal: false,
+      dontShowAgain: false,
       adminSceneId: '',
       adminError: '',
       saveSlots: [
@@ -188,10 +216,27 @@ export default {
     clearAdminForm() {
       this.adminSceneId = ''
       this.adminError = ''
+    },
+
+    // 关闭欢迎弹窗
+    closeWelcomeModal() {
+      if (this.dontShowAgain) {
+        localStorage.setItem('cafe_game_welcome_shown', 'true')
+      }
+      this.showWelcomeModal = false
     }
   },
   
   async mounted() {
+    // 检查是否需要显示欢迎弹窗
+    const hasSeenWelcome = localStorage.getItem('cafe_game_welcome_shown')
+    if (!hasSeenWelcome) {
+      // 延迟显示，让页面先加载完成
+      setTimeout(() => {
+        this.showWelcomeModal = true
+      }, 500)
+    }
+
     // 加载存档槽信息
     for (let i = 0; i < 3; i++) {
       const saveData = localStorage.getItem(`cafe_game_save_${i + 1}`)
@@ -614,6 +659,205 @@ body {
   
   .confirm-btn, .cancel-btn {
     width: 100%;
+  }
+}
+
+/* 欢迎弹窗样式 */
+.welcome-overlay {
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.welcome-content {
+  max-width: 700px;
+  background: linear-gradient(135deg, rgba(22, 33, 62, 0.98), rgba(15, 52, 96, 0.98));
+  border: 2px solid #4cc9f0;
+  border-radius: 20px;
+  padding: 40px;
+  animation: slideUp 0.4s ease;
+  box-shadow: 
+    0 25px 50px rgba(0, 0, 0, 0.5),
+    0 0 30px rgba(76, 201, 240, 0.2),
+    inset 0 0 60px rgba(76, 201, 240, 0.05);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.welcome-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.welcome-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.welcome-header h3 {
+  color: #4cc9f0;
+  font-size: 2rem;
+  margin: 0;
+  text-shadow: 0 0 20px rgba(76, 201, 240, 0.5);
+}
+
+.welcome-body {
+  line-height: 2.0;
+  margin-bottom: 30px;
+}
+
+.welcome-body p {
+  color: #e6e6e6;
+  font-size: 1.1rem;
+  margin-bottom: 20px;
+  text-align: justify;
+  text-indent: 2em;
+}
+
+.welcome-body .highlight-text {
+  background: linear-gradient(135deg, rgba(76, 201, 240, 0.2), rgba(247, 37, 133, 0.2));
+  padding: 15px 20px;
+  border-radius: 10px;
+  border-left: 4px solid #4cc9f0;
+  border-right: 4px solid #f72585;
+  font-weight: bold;
+  font-size: 1.15rem;
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(76, 201, 240, 0.5);
+  text-indent: 0;
+  text-align: center;
+}
+
+.welcome-body .tip-text {
+  background: rgba(255, 215, 0, 0.1);
+  padding: 12px 18px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  color: #ffd700;
+  font-size: 1rem;
+  text-indent: 0;
+  text-align: center;
+}
+
+.welcome-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #b8b8b8;
+  font-size: 0.95rem;
+  user-select: none;
+}
+
+.checkbox-label input[type="checkbox"] {
+  display: none;
+}
+
+.checkmark {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #4cc9f0;
+  border-radius: 5px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark {
+  background: #4cc9f0;
+  border-color: #4cc9f0;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.checkbox-label:hover .checkmark {
+  border-color: #f72585;
+  box-shadow: 0 0 10px rgba(247, 37, 133, 0.3);
+}
+
+.welcome-confirm-btn {
+  padding: 15px 50px;
+  font-size: 1.15rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #4cc9f0, #2a8bb8);
+  color: white;
+  box-shadow: 0 8px 25px rgba(76, 201, 240, 0.4);
+}
+
+.welcome-confirm-btn:hover {
+  background: linear-gradient(135deg, #2a8bb8, #4cc9f0);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 35px rgba(76, 201, 240, 0.5);
+}
+
+.welcome-confirm-btn:active {
+  transform: translateY(-1px) scale(1);
+}
+
+/* 欢迎弹窗响应式设计 */
+@media (max-width: 768px) {
+  .welcome-content {
+    margin: 20px;
+    padding: 30px 20px;
+  }
+  
+  .welcome-header h3 {
+    font-size: 1.5rem;
+  }
+  
+  .welcome-body p {
+    font-size: 1rem;
+  }
+  
+  .welcome-body .highlight-text {
+    font-size: 1rem;
   }
 }
 </style>
