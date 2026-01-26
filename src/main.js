@@ -16,6 +16,19 @@ import VueAudioManager from './utils/audio'
 // Logger
 import logger from './utils/logger'
 
+// 性能优化工具
+import { MemoryMonitor, cleanupOldLocalStorageData } from './utils/performance'
+
+// 初始化内存监控（仅开发环境）
+let memoryMonitor = null
+if (process.env.NODE_ENV === 'development') {
+  memoryMonitor = new MemoryMonitor(0.8, 30000)
+  memoryMonitor.start()
+}
+
+// 清理旧的 localStorage 数据（应用启动时）
+cleanupOldLocalStorageData()
+
 // 全局错误处理
 const errorHandler = (error, instance, info) => {
   logger.error('Vue错误:', error)

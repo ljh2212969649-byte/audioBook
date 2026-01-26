@@ -6,7 +6,16 @@
 
 <script>
 export default {
-  name: 'App'
+  name: 'App',
+  
+  beforeUnmount() {
+    console.log('🌐 应用正在卸载...');
+    
+    // 销毁音频管理器
+    this.$store.dispatch('audio/destroyAudioManager');
+    
+    console.log('✅ 应用卸载完成');
+  }
 }
 </script>
 

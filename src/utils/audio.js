@@ -494,6 +494,68 @@ class VueAudioManager {
   
   onVolumeChange(callback) {
     this.onVolumeChangeCallbacks.push(callback)
+    
+    // 返回 unsubscribe 函数
+    return () => {
+      const index = this.onVolumeChangeCallbacks.indexOf(callback)
+      if (index > -1) {
+        this.onVolumeChangeCallbacks.splice(index, 1)
+      }
+    }
+  }
+
+  offVolumeChange(callback) {
+    const index = this.onVolumeChangeCallbacks.indexOf(callback)
+    if (index > -1) {
+      this.onVolumeChangeCallbacks.splice(index, 1)
+    }
+  }
+
+  clearAudioBuffers(keepRecent = 10) {
+    // LRU缓存：只保留最近使用的N个音频
+    if (this.audioBuffers.size <= keepRecent) return
+    
+    const keys = Array.from(this.audioBuffers.keys())
+    const toRemove = keys.slice(0, keys.length - keepRecent)
+    
+    toRemove.forEach(key => {
+      this.audioBuffers.delete(key)
+    })
+    
+    console.log(`清理了 ${toRemove.length} 个音频缓冲区`)
+  }
+
+  destroy() {
+    console.log('🎵 音频管理器正在清理资源...')
+    
+    // 停止所有音频
+    this.stopAllSounds()
+    this.stopAllVoices()
+    this.stopAllMusic()
+    this.stopAllAmbient()
+    
+    // 清理音频上下文
+    if (this.audioContext) {
+      this.audioContext.close().catch(err => {
+        console.warn('关闭音频上下文时出错:', err)
+      })
+      this.audioContext = null
+    }
+    
+    // 清理缓存
+    this.audioBuffers.clear()
+    this.activeSources.clear()
+    this.onVolumeChangeCallbacks = []
+    this.pendingVoiceQueue = []
+    
+    // 清理引用
+    this.currentMusicSource = null
+    this.currentMusicBuffer = null
+    this.currentMusicKey = null
+    this.isInitialized = false
+    this.isVoicePlaying = false
+    
+    console.log('✅ 音频管理器资源清理完成')
   }
 }
 

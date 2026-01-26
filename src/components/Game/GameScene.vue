@@ -560,6 +560,8 @@ export default {
   },
 
   beforeUnmount() {
+    console.log('🎮 GameScene 组件正在卸载...');
+    
     // 停止所有音频
     if (this.isPlayingVoice) {
       this.stopAllVoices();
@@ -571,8 +573,16 @@ export default {
       this.typewriterTimer = null;
     }
     
+    // 清理翻页动画
+    if (this.flipAnimation) {
+      this.flipAnimation.pause();
+      this.flipAnimation = null;
+    }
+    
     // 清理音频资源
     this.$store.dispatch('audio/cleanup');
+    
+    console.log('✅ GameScene 组件卸载完成');
   },
 };
 </script>

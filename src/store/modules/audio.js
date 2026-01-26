@@ -200,6 +200,21 @@ const actions = {
     }
 
     return volumes
+  },
+
+  // 销毁音频管理器（用于页面卸载时清理）
+  destroyAudioManager({ state }) {
+    if (state.audioManager) {
+      state.audioManager.destroy()
+      state.audioManager = null
+    }
+  },
+
+  // 清理音频缓冲区（释放内存）
+  clearAudioBuffers({ state }, keepRecent) {
+    if (state.audioManager) {
+      state.audioManager.clearAudioBuffers(keepRecent)
+    }
   }
 }
 
