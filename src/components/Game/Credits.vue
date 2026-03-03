@@ -48,6 +48,21 @@
         </button>
       </div>
     </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+      <div class="footer-content">
+        <p class="copyright">© 2026 拾光咖啡馆</p>
+        <a
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="icp"
+        >
+          京ICP备2026006925号
+        </a>
+      </div>
+    </footer>
   </div>
 </template>
 
@@ -210,6 +225,62 @@ export default {
   
   .credits-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* 页脚样式 */
+.footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 0;
+  background: rgba(15, 52, 96, 0.3);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(76, 201, 240, 0.1);
+  z-index: 1;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.copyright {
+  color: rgba(230, 230, 230, 0.6);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.icp {
+  color: rgba(230, 230, 230, 0.5);
+  font-size: 0.8rem;
+  margin: 0;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.icp:hover {
+  color: rgba(76, 201, 240, 0.8);
+}
+
+/* 页脚响应式设计 */
+@media (max-width: 768px) {
+  .footer {
+    padding: 15px 0;
+  }
+  
+  .copyright {
+    font-size: 0.8rem;
+  }
+  
+  .icp {
+    font-size: 0.7rem;
   }
 }
 </style>
