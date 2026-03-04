@@ -375,3 +375,222 @@ th {
     --text-primary: #ffffff;
   }
 }
+
+/* 横屏模式兼容 */
+@media (orientation: landscape) {
+  /* 全局调整 */
+  body {
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+  
+  /* 游戏场景页面横屏调整 */
+  .game-scene {
+    min-height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: row;
+  }
+  
+  /* 左侧控制面板 */
+  .game-scene .game-controls {
+    position: fixed;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: var(--bg-dark);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-lg);
+  }
+  
+  /* 主内容区域 */
+  .game-scene .scene-image-container {
+    flex: 1;
+    min-height: 100vh;
+  }
+  
+  .game-scene .image-overlay {
+    padding: 20px;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  
+  .game-scene .header-title {
+    margin-bottom: 20px;
+  }
+  
+  .game-scene .content-area {
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 20px 10px 80px;
+    gap: 20px;
+    overflow-y: auto;
+  }
+  
+  .game-scene .scene-description {
+    max-height: 20vh;
+    width: 100%;
+    max-width: 800px;
+    margin: 0;
+    padding: 20px;
+    font-size: 1.2rem;
+  }
+  
+  .game-scene .choices {
+    max-height: 50vh;
+    width: 100%;
+    max-width: 800px;
+    margin: 0;
+    padding: 15px;
+  }
+  
+  .game-scene .choice-btn {
+    padding: 18px 25px;
+    font-size: 1.1rem;
+  }
+  
+  /* 游戏开始页面横屏调整 */
+  .game-start {
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+  
+  .game-start .start-container {
+    max-width: 800px;
+    padding: 40px 60px;
+    margin: 20px auto;
+  }
+  
+  .game-start .start-title {
+    font-size: 2.8rem;
+  }
+  
+  .game-start .start-buttons {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .game-start .start-btn,
+  .game-start .continue-btn,
+  .game-start .secondary-btn {
+    width: 100%;
+    margin: 0;
+  }
+  
+  /* 模态框横屏调整 */
+  .modal-content {
+    max-width: 90vw;
+    max-height: 80vh;
+  }
+  
+  /* 欢迎弹窗横屏调整 */
+  .welcome-content {
+    max-width: 90vw;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  
+  /* 旁白面板横屏调整 */
+  .voice-panel-container {
+    top: 10%;
+  }
+  
+  .voice-content-panel {
+    max-height: 60vh;
+  }
+  
+  /* 结束场景横屏调整 */
+  .final-scene-actions {
+    flex-direction: column;
+    min-width: 300px;
+    max-width: 500px;
+  }
+  
+  .final-scene-actions button {
+    flex: 1;
+  }
+}
+
+/* 小屏幕横屏模式 */
+@media (orientation: landscape) and (max-width: 768px) {
+  .game-scene {
+    flex-direction: column;
+  }
+  
+  /* 小屏幕横屏控制面板 */
+  .game-scene .game-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 10px;
+    top: auto;
+    transform: translateX(-50%);
+    flex-direction: row;
+    gap: 8px;
+    padding: 8px 12px;
+    z-index: 1000;
+  }
+  
+  .game-scene .content-area {
+    padding: 10px;
+    gap: 15px;
+    margin-bottom: 60px;
+  }
+  
+  .game-scene .scene-image-container {
+    min-height: 100vh;
+  }
+  
+  .game-scene .image-overlay {
+    padding: 15px;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  
+  .game-scene .header-title {
+    margin-bottom: 10px;
+  }
+  
+  .game-scene .cafe-name {
+    font-size: 1.8rem;
+  }
+  
+  .game-scene .scene-description {
+    max-height: 12vh;
+    font-size: 0.95rem;
+    padding: 12px;
+  }
+  
+  .game-scene .choices {
+    max-height: 35vh;
+    padding: 10px;
+  }
+  
+  .game-scene .choice-btn {
+    padding: 12px 18px;
+    font-size: 0.9rem;
+  }
+  
+  .game-scene .control-btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+  
+  .game-start .start-container {
+    padding: 20px 30px;
+  }
+  
+  .game-start .start-title {
+    font-size: 2rem;
+  }
+}

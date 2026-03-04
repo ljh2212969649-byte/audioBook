@@ -102,7 +102,7 @@ const soundFiles = {
   'gift_box_prep': require('@/assets/sounds/gift_box_prep.mp3'),
   'assistant_encouragement': require('@/assets/sounds/assistant_encouragement.mp3'),
   'photo_album_open': require('@/assets/sounds/photo_album_open.mp3'),
-  '告白前一刻': require('@/assets/sounds/告白前一刻.mp3'),
+  'confession': require('@/assets/sounds/confession.mp3'),
   'winter_morning_ambience': require('@/assets/sounds/winter_morning_ambience.mp3'),
   'spring_morning_ambience': require('@/assets/sounds/spring_morning_ambience.mp3'),
   'snow_outside_room': require('@/assets/sounds/snow_outside_room.mp3'),

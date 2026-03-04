@@ -166,7 +166,7 @@
     <Settings v-model:visible="showSettings" />
 
     <!-- 页脚 -->
-    <footer class="footer">
+    <!-- <footer class="footer">
       <div class="footer-content">
         <p class="copyright">© 2026 拾光咖啡馆</p>
         <a
@@ -178,7 +178,7 @@
           京ICP备2026006925号
         </a>
       </div>
-    </footer>
+    </footer> -->
   </div>
 </template>
 

@@ -1601,7 +1601,7 @@ export const storyData = {
     choices: [
       { text: '苏婉，我喜欢你', next: 'A134' }
     ],
-    audio: '告白前一刻',
+    audio: 'confession',
     voice: 'voice_A133',
     voiceText: '她一页页翻看相册，手指轻抚照片，肩膀微微颤抖'
   },
@@ -1612,7 +1612,7 @@ export const storyData = {
     choices: [
       { text: '所以，你愿意和我在一起吗', next: 'A135' }
     ],
-    audio: '告白前一刻'
+    audio: 'confession'
     // ambient: ['heartfelt_words', 'quiet_listening'],
     // voice: 'voice_A134',
     // voiceText: '终于说出藏在心里多年多的话，每个字都清晰而坚定'
@@ -1624,7 +1624,7 @@ export const storyData = {
     choices: [
       { text: '新的开始', next: 'A136' }
     ],
-    audio: '告白前一刻'
+    audio: 'confession'
     //  ambient: ['happy_tears', 'hand_clasp'],
     // voice: 'voice_A135',
     // voiceText: '她说她也喜欢你，只是不敢说，手紧紧握在一起温暖传递'

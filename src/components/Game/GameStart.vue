@@ -10,10 +10,10 @@
         <div class="welcome-body">
           <p>这里面的每一个字句、每一段声音，都像在深夜精心打磨的星星。</p>
           <p>为了能让这样的星星继续被点亮，为它找到真正的归宿——如果你喜欢这个故事，有个小小的不情之请：</p>
-          <p class="highlight-text">请不要分享这个链接。真正的魔法，值得在最初的地方被完整地遇见。</p>
-          <p>请你，也邀请未来的朋友们，移步到我的官方小站支持它。在那里，你会获得最新的更新、完整的体验以及与我交流的机会。</p>
+          <p class="highlight-text">请不要分享这个apk。真正的魔法，值得在最初的地方被完整地遇见。</p>
+          <!-- <p>请你，也邀请未来的朋友们，移步到我的官方小站支持它。在那里，你会获得最新的更新、完整的体验以及与我交流的机会。</p> -->
           <p>你的每一次直接支持，都是我继续创作下一个世界的全部动力。</p>
-          <p class="tip-text">💡 提示：在完整体验完前请尽量不要清除浏览器数据，这会导致您的进度丢失</p>
+          <p class="tip-text">💡 提示：在完整体验完前请尽量不要清除应用数据，这会导致您的进度丢失</p>
         </div>
         <div class="welcome-footer">
           <label class="checkbox-label">
@@ -116,7 +116,7 @@
         </div>
       </div>
     </div>
-    <footer class="footer">
+    <!-- <footer class="footer">
       <div class="footer-content">
         <p class="copyright">© 2026 拾光咖啡馆</p>
         <a
@@ -128,7 +128,7 @@
           京ICP备2026006925号
         </a>
       </div>
-    </footer>
+    </footer> -->
   </div>
 </template>
 

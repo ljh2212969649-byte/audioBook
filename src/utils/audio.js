@@ -94,8 +94,20 @@ class VueAudioManager {
     }
     
     try {
-      const response = await fetch(filePath)
-      const arrayBuffer = await response.arrayBuffer()
+      // 检测是否在Android WebView环境中
+      const isAndroidWebView = /file:\/\//.test(filePath) || navigator.userAgent.includes('WebView') || navigator.userAgent.includes('Android')
+      
+      let arrayBuffer
+      
+      if (isAndroidWebView) {
+        // 在Android WebView中使用XMLHttpRequest
+        arrayBuffer = await this.loadAudioWithXHR(filePath)
+      } else {
+        // 在其他环境中使用Fetch API
+        const response = await fetch(filePath)
+        arrayBuffer = await response.arrayBuffer()
+      }
+      
       const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer)
       
       this.audioBuffers.set(key, audioBuffer)
@@ -105,6 +117,29 @@ class VueAudioManager {
       logger.error(`❌ 音频加载失败: ${key}`, error)
       return null
     }
+  }
+  
+  // 使用XMLHttpRequest加载音频文件（支持file://协议）
+  loadAudioWithXHR(filePath) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest()
+      xhr.open('GET', filePath, true)
+      xhr.responseType = 'arraybuffer'
+      
+      xhr.onload = () => {
+        if (xhr.status === 200 || xhr.status === 0) { // status 0 for file:// URLs
+          resolve(xhr.response)
+        } else {
+          reject(new Error(`XMLHttpRequest error: ${xhr.status}`))
+        }
+      }
+      
+      xhr.onerror = () => {
+        reject(new Error('XMLHttpRequest network error'))
+      }
+      
+      xhr.send()
+    })
   }
   
   playSource(buffer, gainNode, options = {}) {
